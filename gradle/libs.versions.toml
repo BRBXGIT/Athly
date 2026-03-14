@@ -3,7 +3,7 @@
 agp = "9.0.1"
 
 # Kotlin
-kotlin = "2.3.10"
+kotlin = "2.3.0"
 
 # Kotlin jvm
 jetbrainsKotlinJvm = "2.3.10"
@@ -33,7 +33,7 @@ roomKtx = "2.8.4"
 coilCompose = "2.7.0"
 
 # Ksp
-kspPlugin = "2.3.2"
+kspPlugin = "2.3.0"
 
 # Lottie
 lottie = "6.7.1"
@@ -131,6 +131,9 @@ androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-co
 
 
 [plugins]
+# Kotlin
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+
 # Application
 android-application = { id = "com.android.application", version.ref = "agp" }
 

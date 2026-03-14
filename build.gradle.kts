@@ -2,6 +2,8 @@
 plugins {
     // Application
     alias(libs.plugins.android.application) apply false
+    // Kotlin
+    alias(libs.plugins.kotlin.android) apply false
     // Compose compiler
     alias(libs.plugins.compose.compiler) apply false
     // Android

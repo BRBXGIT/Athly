@@ -1,23 +1,19 @@
 plugins {
     // Application
     alias(libs.plugins.android.application)
+    // Kotlin
+    alias(libs.plugins.kotlin.android)
     // Compose compiler
     alias(libs.plugins.compose.compiler)
-    // Ksp
-    alias(libs.plugins.ksp)
 }
 
 android {
-    namespace = "com.example.athly"
-    compileSdk {
-        version = release(36) {
-            minorApiLevel = 1
-        }
-    }
+    namespace = "com.example.libertyflow"
+    compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.athly"
-        minSdk = 24
+        applicationId = "com.example.libertyflow"
+        minSdk = 28
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
@@ -28,18 +24,26 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+            isShrinkResources = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
         }
     }
+
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
-    buildFeatures {
-        compose = true
+
+    buildFeatures { compose = true }
+
+    kotlin {
+        compilerOptions {
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+            freeCompilerArgs.add("-Xcontext-parameters")
+        }
     }
 }
 
