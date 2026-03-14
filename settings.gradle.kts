@@ -24,3 +24,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "Athly"
 include(":app")
+include("core")
+include("feature")
