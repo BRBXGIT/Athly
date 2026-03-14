@@ -60,4 +60,6 @@ dependencies {
     implementation(libs.androidx.material3.android)
     // Nav
     implementation(libs.navigation.compose)
+    // Map libre
+    implementation(libs.maplibre.compose)
 }

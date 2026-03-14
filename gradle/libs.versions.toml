@@ -50,8 +50,8 @@ datastorePreferences = "1.2.1"
 # Compose animation graphics
 animationGraphics = "1.10.5"
 
-# Media 3
-media3 = "1.9.2"
+# Map libre
+mapLibre = "0.12.1"
 
 # Lifecycle ViewModel
 lifecycleViewmodelKtx = "2.10.0"
@@ -109,6 +109,9 @@ androidx-animation-graphics = { module = "androidx.compose.animation:animation-g
 # Compose debug
 androidx-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 androidx-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
+
+# Map libre
+maplibre-compose = { module = "org.maplibre.compose:maplibre-compose", version.ref = "mapLibre" }
 
 # Lifecycle ViewModel
 androidx-lifecycle-viewmodel-ktx = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "lifecycleViewmodelKtx" }
