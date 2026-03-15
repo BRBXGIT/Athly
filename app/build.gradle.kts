@@ -49,6 +49,11 @@ android {
 
 dependencies {
 
+    // --- Modules ---
+    // Core
+    implementation(project(":core:design-system"))
+    implementation(project(":core:local"))
+
     // --- Libraries ---
     // Splashscreen
     implementation(libs.androidx.core.splashscreen)
@@ -64,6 +69,7 @@ dependencies {
     implementation(libs.androidx.material3.android)
     // Nav
     implementation(libs.navigation.compose)
-    // Map libre
-    implementation(libs.maplibre.compose)
+    // Koin
+    implementation(libs.koin.core)
+    implementation(libs.koin.android)
 }
