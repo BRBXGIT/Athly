@@ -1,4 +1,4 @@
-package com.example.local.di
+package com.example.local.di.data_store
 
 import org.koin.core.qualifier.Qualifier
 import org.koin.core.qualifier.QualifierValue

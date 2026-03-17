@@ -1,8 +1,9 @@
 package com.example.athly.app
 
 import android.app.Application
-import com.example.local.di.dataStoreModule
-import com.example.local.di.prefsManagerModule
+import com.example.data.di.repoModule
+import com.example.local.di.data_store.dataStoreModule
+import com.example.local.di.prefs_manager.prefsManagerModule
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 
@@ -12,8 +13,11 @@ class KoinApp : Application() {
         startKoin {
             androidContext(this@KoinApp)
             modules(
+                // Local
                 dataStoreModule,
-                prefsManagerModule
+                prefsManagerModule,
+                // Repo
+                repoModule,
             )
         }
     }

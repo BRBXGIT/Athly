@@ -3,8 +3,6 @@ plugins {
     alias(libs.plugins.android.library)
     // Kotlin
     alias(libs.plugins.kotlin.android)
-    // Ksp
-    alias(libs.plugins.ksp)
 }
 
 android {
@@ -27,4 +25,11 @@ android {
 
 dependencies {
 
+    // --- Modules ---
+    api(project(":core:domain"))
+    implementation(project(":core:local"))
+
+    // --- Libraries ---
+    // Koin
+    implementation(libs.koin.core)
 }

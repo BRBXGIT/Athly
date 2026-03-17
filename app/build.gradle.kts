@@ -53,6 +53,7 @@ dependencies {
     // Core
     implementation(project(":core:design-system"))
     implementation(project(":core:local"))
+    implementation(project(":core:data"))
 
     // --- Libraries ---
     // Splashscreen

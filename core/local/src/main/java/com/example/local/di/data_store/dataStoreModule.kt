@@ -1,4 +1,4 @@
-package com.example.local.di
+package com.example.local.di.data_store
 
 import android.content.Context
 import androidx.datastore.preferences.preferencesDataStore

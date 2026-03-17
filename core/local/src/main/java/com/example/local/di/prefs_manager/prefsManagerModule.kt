@@ -1,5 +1,6 @@
-package com.example.local.di
+package com.example.local.di.prefs_manager
 
+import com.example.local.di.data_store.DataStoreQualifier
 import com.example.local.onboarding.OnboardingPrefsManager
 import com.example.local.onboarding.OnboardingPrefsManagerImpl
 import org.koin.dsl.module

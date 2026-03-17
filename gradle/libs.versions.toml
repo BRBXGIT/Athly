@@ -59,6 +59,9 @@ lifecycleViewmodelKtx = "2.10.0"
 # Koin
 koin = "4.1.1"
 
+# Coroutines
+kotlinx-coroutines = "1.10.2"
+
 # Testing
 mockk = "1.14.9"
 junit = "4.13.2"
@@ -66,6 +69,8 @@ coroutinesTest = "1.10.2"
 turbine = "1.2.1"
 espressoCore = "3.7.0"
 androidxTestExtJunit = "1.2.1"
+appcompat = "1.7.1"
+material = "1.13.0"
 
 
 [libraries]
@@ -123,6 +128,9 @@ androidx-lifecycle-viewmodel-ktx = { module = "androidx.lifecycle:lifecycle-view
 koin-core = { module = "io.insert-koin:koin-core", version.ref = "koin" }
 koin-android = { module = "io.insert-koin:koin-android", version.ref = "koin" }
 
+# Kotlin coroutines
+kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
+
 # Unit tests
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
@@ -135,6 +143,8 @@ androidx-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
 androidx-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
 androidx-test-ext-junit = { module = "androidx.test.ext:junit", version = "androidxTestExtJunit" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
+androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
+material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 
 
 [plugins]
