@@ -29,28 +29,28 @@ data class LibertyFlowAnimationTokens(
  * * @property paddingExtraSmall 4dp - Minimal internal padding.
  * @property paddingSmall 8dp - Small internal padding for buttons or cards.
  * @property paddingMedium 16dp - The standard padding for screen margins and large containers.
- * @property paddingLarge 20dp - Increased emphasis padding.
- * @property paddingExtraLarge 24dp - Maximum padding for spacious layouts.
+ * @property paddingLarge 24dp - Increased emphasis padding.
+ * @property paddingExtraLarge 32dp - Maximum padding for spacious layouts.
  * @property spacingExtraSmall 4dp - Tight spacing between related icons/text.
  * @property spacingSmall 8dp - Standard spacing between elements in a list.
  * @property spacingMedium 16dp - Vertical spacing between logical sections.
- * @property spacingLarge 20dp - Large gaps for distinct UI blocks.
- * @property spacingExtraLarge 24dp - Maximum spacing for hero sections.
+ * @property spacingLarge 24dp - Large gaps for distinct UI blocks.
+ * @property spacingExtraLarge 32dp - Maximum spacing for hero sections.
  */
 data class LibertyFlowDimensions(
     // Paddings
     val paddingExtraSmall: Dp = 4.dp,
     val paddingSmall: Dp = 8.dp,
     val paddingMedium: Dp = 16.dp,
-    val paddingLarge: Dp = 20.dp,
-    val paddingExtraLarge: Dp = 24.dp,
+    val paddingLarge: Dp = 24.dp,
+    val paddingExtraLarge: Dp = 32.dp,
 
     // Spacers
     val spacingExtraSmall: Dp = 4.dp,
     val spacingSmall: Dp = 8.dp,
     val spacingMedium: Dp = 16.dp,
-    val spacingLarge: Dp = 20.dp,
-    val spacingExtraLarge: Dp = 24.dp,
+    val spacingLarge: Dp = 24.dp,
+    val spacingExtraLarge: Dp = 32.dp,
 )
 
 /**

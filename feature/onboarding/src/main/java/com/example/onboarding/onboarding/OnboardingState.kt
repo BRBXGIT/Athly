@@ -5,5 +5,6 @@ import com.example.domain.onboarding.models.OnboardingState
 
 @Immutable
 data class OnboardingState(
-    val onboardingState: OnboardingState = OnboardingState.Loading
+    val currentStep: Int = 1,
+    val totalSteps: Int = 5
 )
