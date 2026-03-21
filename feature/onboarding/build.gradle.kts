@@ -50,4 +50,6 @@ dependencies {
     implementation(libs.androidx.material3.android)
     // Nav
     implementation(libs.navigation.compose)
+    // Koin viewModel
+    implementation(libs.koin.androidx.compose)
 }

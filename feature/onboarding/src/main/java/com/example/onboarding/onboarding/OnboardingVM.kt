@@ -6,7 +6,7 @@ import com.example.domain.onboarding.repo.OnboardingRepo
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 
-class OnboardingVM(
+internal class OnboardingVM(
     onboardingRepo: OnboardingRepo
 ) : BaseOnboardingVM(onboardingRepo) {
 

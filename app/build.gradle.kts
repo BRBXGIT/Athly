@@ -8,11 +8,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.libertyflow"
+    namespace = "com.example.athly"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.libertyflow"
+        applicationId = "com.example.athly"
         minSdk = 28
         targetSdk = 36
         versionCode = 1
@@ -54,6 +54,8 @@ dependencies {
     implementation(project(":core:design-system"))
     implementation(project(":core:local"))
     implementation(project(":core:data"))
+    // Feature
+    implementation(project(":feature:onboarding"))
 
     // --- Libraries ---
     // Splashscreen
