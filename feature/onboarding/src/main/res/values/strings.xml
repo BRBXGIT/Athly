@@ -2,4 +2,19 @@
 <resources>
     <string name="step">Step</string>
     <string name="of">of</string>
+
+    <string name="notifications_title">Notifications</string>
+    <string name="notifications_description">Enable notifications to control your training from the lock screen and notification shade.</string>
+    <string name="notifications_button">Enable Notifications</string>
+
+    <string name="location_fine_title">Fine Location</string>
+    <string name="location_fine_description">Enable fine location to track your activity.</string>
+    <string name="location_fine_button">Enable Fine Location</string>
+
+    <string name="location_background_title">Background Location</string>
+    <string name="location_background_description">Enable background location to track your activity from the lock screen.</string>
+    <string name="location_background_button">Enable Background Location</string>
+
+    <string name="onboarding_finish_title">All Set!</string>
+    <string name="onboarding_finish_description">You are ready to enjoy your training.</string>
 </resources>

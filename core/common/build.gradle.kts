@@ -9,7 +9,7 @@ android {
     namespace = "com.example.common"
     compileSdk = 36
 
-    defaultConfig { minSdk = 28 }
+    defaultConfig { minSdk = 29 }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

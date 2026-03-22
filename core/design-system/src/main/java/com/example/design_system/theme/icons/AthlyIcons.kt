@@ -17,6 +17,16 @@ object AthlyIcons {
 
     object Multicolored {
         val NotificationsDark = R.drawable.ic_notifications_multicolored_dark
+        val NotificationsLight = R.drawable.ic_notifications_multicolored_light
+
+        val FineLocationDark = R.drawable.ic_fine_location_multicolored_dark
+        val FineLocationLight = R.drawable.ic_fine_location_multicolored_light
+
+        val BackgroundLocationDark = R.drawable.ic_background_location_multicolored_dark
+        val BackgroundLocationLight = R.drawable.ic_background_location_multicolored_light
+
+        val OnboardingFinishDark = R.drawable.ic_onboarding_finish_multicolored_dark
+        val OnboardingFinishLight = R.drawable.ic_onboarding_finish_multicolored_light
     }
 
     object Illustrations {
