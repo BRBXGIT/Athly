@@ -93,16 +93,16 @@ private val onboardingSteps = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.T
 @Immutable
 data class OnboardingState(
     val steps: List<OnboardingStep> = onboardingSteps,
-    val currentStep: OnboardingStep = onboardingSteps[0]
+    val currentStep: OnboardingStep = onboardingSteps[OnboardingStepType.LOCATION_FINE.typeToIndex()]
 ) {
     enum class OnboardingStepType {
         LOCATION_FINE, LOCATION_BACKGROUND, NOTIFICATIONS, FINISH;
-        fun typeToPage() =
+        fun typeToIndex() =
             when(this) {
-                LOCATION_FINE -> 1
-                LOCATION_BACKGROUND -> 2
-                NOTIFICATIONS -> 3
-                FINISH -> 4
+                LOCATION_FINE -> 0
+                LOCATION_BACKGROUND -> 1
+                NOTIFICATIONS -> 2
+                FINISH -> 3
             }
     }
 
@@ -117,9 +117,41 @@ data class OnboardingState(
     ) {
         @Immutable
         data class OnboardingButton(
-            @param:StringRes val textRes: Int? = null,
-            val permission: String? = null,
-            val enabled: Boolean? = null,
+            @param:StringRes val permissionGrantedRes: Int = R.string.permission_granted,
+            @param:StringRes val textRes: Int,
+            val permission: String,
+            val enabled: Boolean,
+        ) {
+            val actualTextRes: Int
+                get() = if (enabled) textRes else permissionGrantedRes
+        }
+    }
+
+    fun withStepEnabled(type: OnboardingStepType): OnboardingState {
+        val updatedSteps = steps.map { step ->
+            if (step.onboardingStepType == type) {
+                step.copy(
+                    onboardingButton = step.onboardingButton?.copy(enabled = false)
+                )
+            } else {
+                step
+            }
+        }
+
+        return copy(
+            steps = updatedSteps,
+            currentStep = updatedSteps.find { it.onboardingStepType == currentStep.onboardingStepType }
+                ?: updatedSteps[0]
         )
+    }
+
+    fun withNextPage(): OnboardingState {
+        val nextStep = currentStep.onboardingStepType.typeToIndex() + 1
+        return copy(currentStep = onboardingSteps[nextStep])
+    }
+
+    fun withPreviousPage(): OnboardingState {
+        val previousStep = currentStep.onboardingStepType.typeToIndex() - 1
+        return copy(currentStep = onboardingSteps[previousStep])
     }
 }

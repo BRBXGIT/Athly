@@ -3,17 +3,19 @@
     <string name="step">Шаг</string>
     <string name="of">из</string>
 
+    <string name="permission_granted">Разрешено</string>
+
     <string name="notifications_title">Уведомления</string>
     <string name="notifications_description">Разрешите уведомления что-бы контролировать тренировку с выключенным экраном и из шторки уведомлений.</string>
-    <string name="notifications_button">Разрешить уведомления</string>
+    <string name="notifications_button">Разрешить</string>
 
     <string name="location_fine_title">Точная геолокация</string>
     <string name="location_fine_description">Разрешите приложению использовать точную геолокацию для отслеживания вашей тренировки.</string>
-    <string name="location_fine_button">Разрешить геолокацию</string>
+    <string name="location_fine_button">Разрешить</string>
 
     <string name="location_background_title">Геолокация в фоне</string>
     <string name="location_background_description">Разрешите фоновую геолокацию что-бы отслеживать вашу тренировку с заблокированным экраном.</string>
-    <string name="location_background_button">Разрешить фоновую геолокацию</string>
+    <string name="location_background_button">Разрешить</string>
 
     <string name="onboarding_finish_title">Всё настроено</string>
     <string name="onboarding_finish_description">Вы готовы тренироваться.</string>

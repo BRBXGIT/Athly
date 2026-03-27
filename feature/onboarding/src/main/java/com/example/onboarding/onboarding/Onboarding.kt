@@ -13,12 +13,15 @@ import com.example.onboarding.components.OnboardingPage
 
 @Composable
 internal fun Onboarding(
-    state: OnboardingState
+    state: OnboardingState,
+    onIntent: (OnboardingIntent) -> Unit
 ) {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
-            BottomBar(state.currentStep, state.totalSteps)
+            val currentStep = state.currentStep.onboardingStepType.typeToIndex() + 1
+            val totalSteps = state.steps.size
+            BottomBar(currentStep, totalSteps, onIntent)
         },
     ) { innerPadding ->
         Box(
@@ -27,7 +30,8 @@ internal fun Onboarding(
                 .background(mColors.background)
                 .padding(innerPadding)
         ) {
-            OnboardingPage(1)
+            val currentStep = state.currentStep
+            OnboardingPage(currentStep, onIntent)
         }
     }
 }

@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.Scaffold
@@ -15,26 +14,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.example.design_system.theme.theme.AthlyTheme
 import com.example.design_system.theme.theme.mDimens
 import com.example.design_system.theme.theme.mTypography
 import com.example.onboarding.R
-
-private val BottomBarHeight = 100.dp
+import com.example.onboarding.onboarding.OnboardingIntent
 
 @Composable
 fun BottomBar(
     currentStep: Int,
-    totalSteps: Int
+    totalSteps: Int,
+    onIntent: (OnboardingIntent) -> Unit
 ) {
     val stepString = stringResource(R.string.step)
     val ofString = stringResource(R.string.of)
     val fullString = remember(currentStep) { "$stepString $currentStep $ofString $totalSteps" }
 
-    BottomAppBar(
-        modifier = Modifier.height(BottomBarHeight)
-    ) {
+    BottomAppBar {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -47,7 +43,9 @@ fun BottomBar(
                 style = mTypography.titleMedium
             )
 
-            NextOrFinishButton {  }
+            NextOrFinishButton(
+                onClick = { onIntent(OnboardingIntent.ChangeToNextPage) }
+            )
         }
     }
 }
@@ -61,7 +59,8 @@ private fun BottomBarPreview() {
             bottomBar = {
                 BottomBar(
                     currentStep = 1,
-                    totalSteps = 9
+                    totalSteps = 5,
+                    onIntent = {}
                 )
             },
             modifier = Modifier.fillMaxSize()

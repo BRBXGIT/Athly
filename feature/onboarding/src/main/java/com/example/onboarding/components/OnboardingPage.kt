@@ -1,51 +1,82 @@
 package com.example.onboarding.components
 
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import com.example.design_system.components.icons.AthlyIcon
-import com.example.design_system.theme.icons.AthlyIcons
 import com.example.design_system.theme.theme.AthlyTheme
 import com.example.design_system.theme.theme.mColors
 import com.example.design_system.theme.theme.mDimens
 import com.example.design_system.theme.theme.mTypography
+import com.example.onboarding.onboarding.OnboardingIntent
+import com.example.onboarding.onboarding.OnboardingState
 
 @Composable
-internal fun OnboardingPage(currentStep: Int) {
+internal fun BoxScope.OnboardingPage(
+    currentStep: OnboardingState.OnboardingStep,
+    onIntent: (OnboardingIntent) -> Unit
+) {
     Column(
-        verticalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(mDimens.spacingExtraLarge),
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
-            .fillMaxSize()
+            .align(Alignment.Center)
+            .fillMaxWidth()
             .background(mColors.background)
             .padding(mDimens.paddingExtraLarge),
     ) {
+        val title = stringResource(currentStep.titleRes)
+        val description = stringResource(currentStep.descriptionRes)
         Header(
-            title = "Notifications",
-            description = "Enable notifications to control your training from the lock screen and notification shade"
+            title = title,
+            description = description
         )
 
-        Body(icon = AthlyIcons.Multicolored.NotificationsDark)
+        val icon = if (isSystemInDarkTheme()) {
+            currentStep.darkThemeIconRes
+        } else {
+            currentStep.lightThemeIconRes
+        }
+        Body(icon)
 
-        Footer(text = "Enable Notifications")
+        val button = currentStep.onboardingButton
+        button?.let {
+            val currentStep = currentStep.onboardingStepType
+            Footer(
+                button = button,
+                onChange = {
+                    onIntent(OnboardingIntent.UpdateIsEnabled(currentStep))
+                },
+            )
+        }
     }
 }
+
 
 @Composable
 private fun Header(
@@ -84,7 +115,7 @@ private fun HeaderText(
     )
 }
 
-private val BodyIconSize = 320.dp
+private val BodyIconSize = 280.dp
 
 @Composable
 private fun Body(
@@ -98,13 +129,30 @@ private fun Body(
 }
 
 @Composable
-private fun Footer(text: String) {
+private fun Footer(
+    button: OnboardingState.OnboardingStep.OnboardingButton,
+    onChange: () -> Unit,
+) {
+    ObservePermission(
+        permission = button.permission,
+        onChange = onChange
+    )
+
+    val permissionResultLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+        onResult = { _ -> }
+    )
+
     Button(
-        onClick = {  },
+        enabled = button.enabled,
+        onClick = {
+            permissionResultLauncher.launch(button.permission)
+        },
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = mDimens.paddingMedium)
     ) {
+        val text = stringResource(button.actualTextRes)
         Text(
             modifier = Modifier.padding(mDimens.paddingSmall),
             text = text,
@@ -113,10 +161,29 @@ private fun Footer(text: String) {
     }
 }
 
+@Composable
+private fun ObservePermission(
+    permission: String,
+    onChange: () -> Unit
+) {
+    val context = LocalContext.current
+    val granted = ContextCompat.checkSelfPermission(
+        context,
+        permission
+    ) == PackageManager.PERMISSION_GRANTED
+    LaunchedEffect(granted) {
+        if (granted) {
+            onChange()
+        }
+    }
+}
+
 @Preview
 @Composable
 private fun OnboardingPagePreview() {
     AthlyTheme {
-        OnboardingPage(1)
+       Box {
+           OnboardingPage(OnboardingState.OnboardingStep()) {}
+       }
     }
 }

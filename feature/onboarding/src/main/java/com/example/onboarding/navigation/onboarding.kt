@@ -1,10 +1,12 @@
 package com.example.onboarding.navigation
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.example.onboarding.onboarding.Onboarding
+import com.example.onboarding.onboarding.OnboardingIntent
 import com.example.onboarding.onboarding.OnboardingVM
 import kotlinx.serialization.Serializable
 import org.koin.androidx.compose.koinViewModel
@@ -17,5 +19,15 @@ fun NavGraphBuilder.onboarding() = composable<OnboardingRoute> {
 
     val state by onboardingVM.state.collectAsStateWithLifecycle()
 
-    Onboarding(state)
+    BackHandler {
+        val currentIndex = state.currentStep.onboardingStepType.typeToIndex()
+        if (currentIndex != 0) {
+            onboardingVM.sendIntent(OnboardingIntent.ChangeToPreviousPage)
+        }
+    }
+
+    Onboarding(
+        state = state,
+        onIntent = onboardingVM::sendIntent
+    )
 }

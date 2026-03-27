@@ -3,6 +3,8 @@
     <string name="step">Step</string>
     <string name="of">of</string>
 
+    <string name="permission_granted">Permission Granted</string>
+
     <string name="notifications_title">Notifications</string>
     <string name="notifications_description">Enable notifications to control your training from the lock screen and notification shade.</string>
     <string name="notifications_button">Enable Notifications</string>
