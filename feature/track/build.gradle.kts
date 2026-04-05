@@ -5,8 +5,8 @@ plugins {
     alias(libs.plugins.compose.compiler)
     // Android
     alias(libs.plugins.android.library)
-    // Ksp
-    alias(libs.plugins.ksp)
+    // Serialization
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -32,6 +32,11 @@ android {
 
 dependencies {
 
+    // --- Modules ---
+    // Core
+    implementation(project(":core:common"))
+
+    // --- Libraries ---
     // Navigation
     implementation(libs.navigation.compose)
     // Material 3

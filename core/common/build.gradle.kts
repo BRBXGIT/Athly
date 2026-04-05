@@ -3,6 +3,8 @@ plugins {
     alias(libs.plugins.android.library)
     // Kotlin
     alias(libs.plugins.kotlin.android)
+    // Compose compiler
+    alias(libs.plugins.compose.compiler)
 }
 
 android {
@@ -22,6 +24,8 @@ android {
             freeCompilerArgs.add("-Xcontext-parameters")
         }
     }
+
+    buildFeatures { compose = true }
 }
 
 dependencies {
@@ -30,5 +34,16 @@ dependencies {
     implementation(project(":core:data"))
 
     // --- Libraries ---
+    // Viewmodel lifecycle
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
+    // Nav
+    implementation(libs.navigation.compose)
+    // Compose bom
+    implementation(platform(libs.androidx.compose.bom))
+    // Compose runtime
+    implementation(libs.androidx.compose.runtime)
+    // Material 3
+    implementation(libs.androidx.material3.android)
+    // Koin
+    implementation(libs.koin.core)
 }

@@ -1,37 +1,69 @@
 package com.example.onboarding.onboarding
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import com.example.common.ui_helpers.effects.UiEffect
 import com.example.design_system.theme.theme.mColors
 import com.example.onboarding.components.BottomBar
 import com.example.onboarding.components.OnboardingPage
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun Onboarding(
     state: OnboardingState,
-    onIntent: (OnboardingIntent) -> Unit
+    snackbarHostState: SnackbarHostState,
+    onIntent: (OnboardingIntent) -> Unit,
+    onEffect: (UiEffect) -> Unit
 ) {
+    val pagerState = rememberPagerState(
+        initialPage = state.currentIndex,
+        pageCount = { state.steps.size }
+    )
+    val animationScope = rememberCoroutineScope()
+
+    LaunchedEffect(pagerState.currentPage) {
+        if (state.currentIndex != pagerState.currentPage) {
+            onIntent(OnboardingIntent.SetPage(pagerState.currentPage))
+        }
+    }
+
+    LaunchedEffect(state.currentIndex) {
+        if (pagerState.currentPage != state.currentIndex) {
+            animationScope.launch {
+                pagerState.animateScrollToPage(state.currentIndex)
+            }
+        }
+    }
+
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
-            val currentStep = state.currentStep.onboardingStepType.typeToIndex() + 1
-            val totalSteps = state.steps.size
-            BottomBar(currentStep, totalSteps, onIntent)
+            BottomBar(
+                currentIndex = state.currentIndex,
+                totalSteps = state.steps.size,
+                onIntent = onIntent
+            )
         },
     ) { innerPadding ->
-        Box(
+        HorizontalPager(
+            state = pagerState,
             modifier = Modifier
                 .fillMaxSize()
                 .background(mColors.background)
                 .padding(innerPadding)
-        ) {
-            val currentStep = state.currentStep
-            OnboardingPage(currentStep, onIntent)
+        ) { page ->
+            OnboardingPage(step = state.steps[page], onEffect)
         }
     }
 }

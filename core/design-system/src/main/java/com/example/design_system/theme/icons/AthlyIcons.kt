@@ -12,7 +12,8 @@ object AthlyIcons {
     }
 
     object Filled {
-        val ArrowRight = R.drawable.ic_arrow_right
+        val ArrowRight = R.drawable.ic_arrow_right_filled
+        val DoubleCheck = R.drawable.ic_double_check_filled
     }
 
     object Multicolored {

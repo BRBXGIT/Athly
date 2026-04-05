@@ -54,8 +54,10 @@ dependencies {
     implementation(project(":core:design-system"))
     implementation(project(":core:local"))
     implementation(project(":core:data"))
+    implementation(project(":core:common"))
     // Feature
     implementation(project(":feature:onboarding"))
+    implementation(project(":feature:track"))
 
     // --- Libraries ---
     // Splashscreen
@@ -75,4 +77,5 @@ dependencies {
     // Koin
     implementation(libs.koin.core)
     implementation(libs.koin.android)
+    implementation(libs.koin.androidx.compose)
 }

@@ -18,7 +18,7 @@ class OnboardingRepoImpl(
         onboardingPrefsManager.saveOnboardingCompleted()
     }
 
-    private fun Boolean?.toOnboardingState() =
+    private fun Boolean?.toOnboardingState(): OnboardingState =
         when(this) {
             true -> OnboardingState.Passed
             false -> OnboardingState.NotPassed

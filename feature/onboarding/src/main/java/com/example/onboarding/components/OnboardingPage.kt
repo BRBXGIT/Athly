@@ -1,14 +1,15 @@
 package com.example.onboarding.components
 
+import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -16,7 +17,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -24,59 +29,43 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.example.common.ui_helpers.effects.UiEffect
 import com.example.design_system.components.icons.AthlyIcon
-import com.example.design_system.theme.theme.AthlyTheme
 import com.example.design_system.theme.theme.mColors
 import com.example.design_system.theme.theme.mDimens
 import com.example.design_system.theme.theme.mTypography
-import com.example.onboarding.onboarding.OnboardingIntent
+import com.example.onboarding.R
 import com.example.onboarding.onboarding.OnboardingState
 
 @Composable
-internal fun BoxScope.OnboardingPage(
-    currentStep: OnboardingState.OnboardingStep,
-    onIntent: (OnboardingIntent) -> Unit
+internal fun OnboardingPage(
+    step: OnboardingState.OnboardingStep,
+    onEffect: (UiEffect) -> Unit
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(mDimens.spacingExtraLarge),
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
-            .align(Alignment.Center)
             .fillMaxWidth()
-            .background(mColors.background)
             .padding(mDimens.paddingExtraLarge),
     ) {
-        val title = stringResource(currentStep.titleRes)
-        val description = stringResource(currentStep.descriptionRes)
         Header(
-            title = title,
-            description = description
+            title = stringResource(step.titleRes),
+            description = stringResource(step.descriptionRes)
         )
 
-        val icon = if (isSystemInDarkTheme()) {
-            currentStep.darkThemeIconRes
-        } else {
-            currentStep.lightThemeIconRes
-        }
+        val icon = if (isSystemInDarkTheme()) step.darkThemeIconRes else step.lightThemeIconRes
         Body(icon)
 
-        val button = currentStep.onboardingButton
-        button?.let {
-            val currentStep = currentStep.onboardingStepType
-            Footer(
-                button = button,
-                onChange = {
-                    onIntent(OnboardingIntent.UpdateIsEnabled(currentStep))
-                },
-            )
-        }
+        step.button?.let { button -> Footer(button, onEffect) }
     }
 }
-
 
 @Composable
 private fun Header(
@@ -130,60 +119,66 @@ private fun Body(
 
 @Composable
 private fun Footer(
-    button: OnboardingState.OnboardingStep.OnboardingButton,
-    onChange: () -> Unit,
+    button: OnboardingState.OnboardingButton,
+    onEffect: (UiEffect) -> Unit
 ) {
-    ObservePermission(
-        permission = button.permission,
-        onChange = onChange
-    )
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
 
-    val permissionResultLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission(),
-        onResult = { _ -> }
-    )
+    var isGranted by remember(button.permission) {
+        mutableStateOf(ContextCompat.checkSelfPermission(context, button.permission) == PackageManager.PERMISSION_GRANTED)
+    }
+
+    DisposableEffect(lifecycleOwner, button.permission) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                isGranted = ContextCompat.checkSelfPermission(
+                    context,
+                    button.permission
+                ) == PackageManager.PERMISSION_GRANTED
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        isGranted = granted
+    }
 
     Button(
-        enabled = button.enabled,
+        enabled = !isGranted,
         onClick = {
-            permissionResultLauncher.launch(button.permission)
+            if (button.permissionInSettings) {
+                onEffect(
+                    UiEffect.ShowSnackbarWithAction(
+                        messageRes = R.string.permission_in_settings,
+                        action = { openAppSettings(context) },
+                        actionLabel = "Open"
+                    )
+                )
+            } else {
+                permissionLauncher.launch(button.permission)
+            }
         },
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = mDimens.paddingMedium)
     ) {
-        val text = stringResource(button.actualTextRes)
         Text(
             modifier = Modifier.padding(mDimens.paddingSmall),
-            text = text,
+            text = stringResource(if (isGranted) button.permissionGrantedRes else button.textRes),
             style = mTypography.titleMedium
         )
     }
 }
 
-@Composable
-private fun ObservePermission(
-    permission: String,
-    onChange: () -> Unit
-) {
-    val context = LocalContext.current
-    val granted = ContextCompat.checkSelfPermission(
-        context,
-        permission
-    ) == PackageManager.PERMISSION_GRANTED
-    LaunchedEffect(granted) {
-        if (granted) {
-            onChange()
-        }
-    }
-}
-
-@Preview
-@Composable
-private fun OnboardingPagePreview() {
-    AthlyTheme {
-       Box {
-           OnboardingPage(OnboardingState.OnboardingStep()) {}
-       }
-    }
+fun openAppSettings(context: Context) {
+    val intent = Intent(
+        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+        Uri.fromParts("package", context.packageName, null)
+    )
+    context.startActivity(intent)
 }

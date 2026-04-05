@@ -3,33 +3,36 @@ package com.example.onboarding.components
 import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.BottomAppBar
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import com.example.design_system.components.icons.AthlyIcon
+import com.example.design_system.containers.RollingContent
+import com.example.design_system.theme.icons.AthlyIcons
 import com.example.design_system.theme.theme.AthlyTheme
+import com.example.design_system.theme.theme.mColors
 import com.example.design_system.theme.theme.mDimens
+import com.example.design_system.theme.theme.mShapes
 import com.example.design_system.theme.theme.mTypography
 import com.example.onboarding.R
 import com.example.onboarding.onboarding.OnboardingIntent
 
 @Composable
 fun BottomBar(
-    currentStep: Int,
+    currentIndex: Int,
     totalSteps: Int,
     onIntent: (OnboardingIntent) -> Unit
 ) {
-    val stepString = stringResource(R.string.step)
-    val ofString = stringResource(R.string.of)
-    val fullString = remember(currentStep) { "$stepString $currentStep $ofString $totalSteps" }
-
     BottomAppBar {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -38,13 +41,48 @@ fun BottomBar(
                 .fillMaxSize()
                 .padding(mDimens.paddingMedium)
         ) {
-            Text(
-                text = fullString,
-                style = mTypography.titleMedium
-            )
+            RollingContent(targetState = currentIndex) { animatedIndex ->
+                Text(
+                    text = stringResource(R.string.step_of, animatedIndex + 1, totalSteps),
+                    style = mTypography.titleMedium
+                )
+            }
 
+            val finish = currentIndex == totalSteps - 1
             NextOrFinishButton(
-                onClick = { onIntent(OnboardingIntent.ChangeToNextPage) }
+                onClick = {
+                    if (finish) {
+                        onIntent(OnboardingIntent.Finish)
+                    } else {
+                        onIntent(OnboardingIntent.ChangeToNextPage)
+                    }
+                },
+                finish = finish
+            )
+        }
+    }
+}
+
+@Composable
+private fun NextOrFinishButton(
+    onClick: () -> Unit,
+    finish: Boolean = false
+) {
+    Button(
+        modifier = Modifier.fillMaxHeight(),
+        shape = mShapes.small,
+        onClick = onClick,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = mColors.secondary,
+            contentColor = mColors.onSecondary
+        ),
+    ) {
+        RollingContent(
+            targetState = finish
+        ) { finish ->
+            AthlyIcon(
+                icon = if (finish) AthlyIcons.Filled.DoubleCheck else AthlyIcons.Filled.ArrowRight,
+                modifier = Modifier
             )
         }
     }
@@ -58,7 +96,7 @@ private fun BottomBarPreview() {
         Scaffold(
             bottomBar = {
                 BottomBar(
-                    currentStep = 1,
+                    currentIndex = 1,
                     totalSteps = 5,
                     onIntent = {}
                 )
