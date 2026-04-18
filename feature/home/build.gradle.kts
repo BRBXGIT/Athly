@@ -35,6 +35,7 @@ dependencies {
     // --- Modules ---
     // Core
     implementation(project(":core:common"))
+    implementation(project(":core:design-system"))
 
     // --- Libraries ---
     // Navigation
@@ -48,4 +49,6 @@ dependencies {
     // Compose preview
     implementation(libs.androidx.ui.tooling.preview)
     debugImplementation(libs.androidx.ui.tooling)
+    // Google play location services
+    implementation(libs.play.services.location)
 }

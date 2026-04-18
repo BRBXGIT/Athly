@@ -26,4 +26,16 @@ android {
 
 dependencies {
 
+    // --- Modules ---
+    // Core
+    implementation(project(":core:design-system"))
+    implementation(project(":core:common"))
+
+    // --- Libraries ---
+    api(libs.kotlinx.coroutines.core)
+    // Google play location services
+    implementation(libs.play.services.location)
+    // Koin
+    implementation(libs.koin.core)
+    implementation(libs.koin.android)
 }

@@ -55,9 +55,10 @@ dependencies {
     implementation(project(":core:local"))
     implementation(project(":core:data"))
     implementation(project(":core:common"))
+    implementation(project(":core:track"))
     // Feature
     implementation(project(":feature:onboarding"))
-    implementation(project(":feature:track"))
+    implementation(project(":feature:home"))
 
     // --- Libraries ---
     // Splashscreen

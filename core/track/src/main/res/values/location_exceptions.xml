@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="network_exception_message">Network is disabled</string>
+    <string name="gps_exception_message">Gps is disabled</string>
+</resources>

@@ -16,11 +16,11 @@
             <option value="$PROJECT_DIR$/core/design-system" />
             <option value="$PROJECT_DIR$/core/domain" />
             <option value="$PROJECT_DIR$/core/local" />
-            <option value="$PROJECT_DIR$/core/location" />
+            <option value="$PROJECT_DIR$/core/track" />
             <option value="$PROJECT_DIR$/feature" />
+            <option value="$PROJECT_DIR$/feature/home" />
             <option value="$PROJECT_DIR$/feature/onboarding" />
             <option value="$PROJECT_DIR$/feature/settings" />
-            <option value="$PROJECT_DIR$/feature/track" />
           </set>
         </option>
       </GradleProjectSettings>

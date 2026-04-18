@@ -27,6 +27,7 @@ class OnboardingPrefsManagerImpl(
     /**
      * Marks the onboarding process as finished.
      */
-    override suspend fun saveOnboardingCompleted() =
+    override suspend fun saveOnboardingCompleted() {
         setValue(IS_ONBOARDING_COMPLETED_KEY, true)
+    }
 }

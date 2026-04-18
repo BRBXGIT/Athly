@@ -68,7 +68,7 @@ data class OnboardingState(
     val currentIndex: Int = 0,
 ) {
     enum class OnboardingStepType {
-        LOCATION_FINE, LOCATION_BACKGROUND, NOTIFICATIONS, FINISH
+        LOCATION_FINE, BATTERY_OPTIMISATION, LOCATION_BACKGROUND, NOTIFICATIONS, FINISH
     }
 
     @Immutable

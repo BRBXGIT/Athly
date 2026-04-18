@@ -18,6 +18,9 @@
     <!-- Notifications -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 
+    <!-- Internet -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
         android:name=".app.KoinApp"
         android:allowBackup="true"
@@ -38,6 +41,8 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <service android:name="com.example.location.track_service.TrackService" android:foregroundServiceType="location" />
     </application>
 
 </manifest>
