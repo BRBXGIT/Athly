@@ -10,26 +10,28 @@ import com.example.data.di.repoModule
 import com.example.local.di.data_store.dataStoreModule
 import com.example.local.di.prefs_manager.prefsManagerModule
 import com.example.location.di.locationClientModule
+import com.example.location.di.trackManagerModule
 import com.example.location.track_service.TrackService
 import com.example.onboarding.di.onboardingModule
 import org.koin.android.ext.android.inject
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 
-class KoinApp : Application() {
+class AthlyApp : Application() {
 
     private val notificationManager: NotificationManager by inject()
 
     override fun onCreate() {
         super.onCreate()
         startKoin {
-            androidContext(this@KoinApp)
+            androidContext(this@AthlyApp)
             modules(
                 // Local
                 dataStoreModule,
                 prefsManagerModule,
                 // Location
                 locationClientModule,
+                trackManagerModule,
                 // Common
                 dispatchersModule,
                 notificationManagerModule,

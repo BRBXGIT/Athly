@@ -32,7 +32,7 @@ dependencies {
     implementation(project(":core:common"))
 
     // --- Libraries ---
-    api(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.coroutines.core)
     // Google play location services
     implementation(libs.play.services.location)
     // Koin

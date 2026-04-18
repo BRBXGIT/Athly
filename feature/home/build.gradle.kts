@@ -36,6 +36,7 @@ dependencies {
     // Core
     implementation(project(":core:common"))
     implementation(project(":core:design-system"))
+    implementation(project(":core:data"))
 
     // --- Libraries ---
     // Navigation

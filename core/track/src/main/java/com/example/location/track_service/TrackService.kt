@@ -4,31 +4,32 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
+import android.location.Location
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
+import com.example.common.dispatchers.DispatcherQualifier
+import com.example.location.R
+import com.example.location.common.TrackingState
 import com.example.location.location_client.LocationClient
+import com.example.location.track_manager.TrackManager
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
-import android.location.Location
-import com.example.common.dispatchers.DispatcherQualifier
-import com.example.location.R
-import com.example.location.common.TrackingState
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.*
-import kotlinx.coroutines.launch
 
 class TrackService : Service(), KoinComponent {
 
     private val locationClient: LocationClient by inject()
     private val dispatcherIo: CoroutineDispatcher by inject(DispatcherQualifier.DispatcherIo)
     private val notificationManager: NotificationManager by inject()
+    private val trackManager: TrackManager by inject()
 
     private val locationScope: CoroutineScope = CoroutineScope(SupervisorJob() + dispatcherIo)
 
@@ -44,10 +45,10 @@ class TrackService : Service(), KoinComponent {
     }
 
     private fun startLocationService() {
-        if (isTracking.value == TrackingState.TRACKING) return
+        if (trackManager.trackingState.value == TrackingState.TRACKING) return
 
-        val isFirstStart = isTracking.value == TrackingState.STOPPED
-        isTracking.value = TrackingState.TRACKING
+        val isFirstStart = trackManager.trackingState.value == TrackingState.STOPPED
+        trackManager.trackingState.value = TrackingState.TRACKING
 
         if (isFirstStart) {
             startTimer()
@@ -60,8 +61,8 @@ class TrackService : Service(), KoinComponent {
         locationScope.launch {
             while (true) {
                 delay(1000L)
-                if (isTracking.value == TrackingState.TRACKING) {
-                    timeSeconds.value++
+                if (trackManager.trackingState.value == TrackingState.TRACKING) {
+                    trackManager.timeSeconds.value++
                     updateNotification()
                 }
             }
@@ -73,7 +74,7 @@ class TrackService : Service(), KoinComponent {
             .getLocationUpdates(2000L)
             .catch { e -> e.printStackTrace() }
             .onEach { location ->
-                if (isTracking.value == TrackingState.TRACKING) {
+                if (trackManager.trackingState.value == TrackingState.TRACKING) {
                     handleLocationUpdate(location)
                 }
             }
@@ -81,18 +82,18 @@ class TrackService : Service(), KoinComponent {
     }
 
     private fun handleLocationUpdate(location: Location) {
-        val currentPoints = pathPoints.value.toMutableList()
+        val currentPoints = trackManager.pathPoints.value.toMutableList()
         if (currentPoints.isNotEmpty()) {
             val prevLocation = currentPoints.last()
             val distance = prevLocation.distanceTo(location)
             if (location.accuracy < 20 && distance > 1.0) {
-                distanceMeters.value += distance
+                trackManager.distanceMeters.value += distance
                 currentPoints.add(location)
-                pathPoints.value = currentPoints
+                trackManager.pathPoints.value = currentPoints
             }
         } else {
             currentPoints.add(location)
-            pathPoints.value = currentPoints
+            trackManager.pathPoints.value = currentPoints
         }
     }
 
@@ -101,8 +102,8 @@ class TrackService : Service(), KoinComponent {
     }
 
     private fun buildNotification(): Notification {
-        val timeFormatted = formatTime(timeSeconds.value)
-        val distanceKm = "%.2f".format(distanceMeters.value / 1000)
+        val timeFormatted = formatTime(trackManager.timeSeconds.value)
+        val distanceKm = "%.2f".format(trackManager.distanceMeters.value / 1000)
 
         val contentText = getString(
             R.string.tracking_notification_content,
@@ -121,19 +122,19 @@ class TrackService : Service(), KoinComponent {
     }
 
     private fun pauseLocationService() {
-        if (isTracking.value == TrackingState.TRACKING) {
-            isTracking.value = TrackingState.PAUSED
-        } else if (isTracking.value == TrackingState.PAUSED) {
-            isTracking.value = TrackingState.TRACKING
+        if (trackManager.trackingState.value == TrackingState.TRACKING) {
+            trackManager.trackingState.value = TrackingState.PAUSED
+        } else if (trackManager.trackingState.value == TrackingState.PAUSED) {
+            trackManager.trackingState.value = TrackingState.TRACKING
         }
         updateNotification()
     }
 
     private fun stopLocationService() {
-        isTracking.value = TrackingState.STOPPED
-        timeSeconds.value = 0
-        distanceMeters.value = 0f
-        pathPoints.value = emptyList()
+        trackManager.trackingState.value = TrackingState.STOPPED
+        trackManager.timeSeconds.value = 0
+        trackManager.distanceMeters.value = 0f
+        trackManager.pathPoints.value = emptyList()
 
         stopForeground(true)
         stopSelf()
@@ -158,10 +159,5 @@ class TrackService : Service(), KoinComponent {
         const val NOTIFICATION_CHANNEL_ID = "TRACKING_NOTIFICATION_CHANNEL_ID"
         const val NOTIFICATION_CHANNEL_NAME = "TRACKING_NOTIFICATION_CHANNEL_NAME"
         private const val FOREGROUND_ID = 1
-
-        val timeSeconds = MutableStateFlow(0L)
-        val distanceMeters = MutableStateFlow(0f)
-        val pathPoints = MutableStateFlow<List<Location>>(emptyList())
-        val isTracking = MutableStateFlow(TrackingState.STOPPED)
     }
 }

@@ -1,6 +1,6 @@
-package com.example.domain.onboarding.repo
+package com.example.data.onboarding.repo
 
-import com.example.domain.onboarding.models.OnboardingState
+import com.example.data.onboarding.models.OnboardingState
 import kotlinx.coroutines.flow.Flow
 
 interface OnboardingRepo {

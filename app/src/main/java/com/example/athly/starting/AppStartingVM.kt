@@ -3,7 +3,7 @@ package com.example.athly.starting
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.common.utils.toEagerly
-import com.example.domain.onboarding.repo.OnboardingRepo
+import com.example.data.onboarding.repo.OnboardingRepo
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch

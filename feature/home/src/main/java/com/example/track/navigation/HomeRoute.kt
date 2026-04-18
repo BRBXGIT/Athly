@@ -3,12 +3,12 @@ package com.example.track.navigation
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.example.common.navigation.NavigationBase
-import com.example.track.track.Track
+import com.example.track.track.Home
 import kotlinx.serialization.Serializable
 
 @Serializable
-data object TrackRoute : NavigationBase
+data object HomeRoute : NavigationBase
 
-fun NavGraphBuilder.track() = composable<TrackRoute> {
-    Track()
+fun NavGraphBuilder.home() = composable<HomeRoute> {
+    Home()
 }

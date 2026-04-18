@@ -4,9 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import com.example.common.navigation.NavigationBase
-import com.example.onboarding.navigation.OnboardingRoute
 import com.example.onboarding.navigation.onboarding
-import com.example.track.navigation.track
+import com.example.track.navigation.home
 
 @Composable
 internal fun NavGraph(
@@ -20,6 +19,6 @@ internal fun NavGraph(
     ) {
         onboarding(navController)
 
-        track()
+        home()
     }
 }

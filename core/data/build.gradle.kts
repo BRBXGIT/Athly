@@ -26,10 +26,14 @@ android {
 dependencies {
 
     // --- Modules ---
-    api(project(":core:domain"))
+    // Core
     implementation(project(":core:local"))
+    implementation(project(":core:track"))
 
     // --- Libraries ---
     // Koin
     implementation(libs.koin.core)
+    implementation(libs.koin.android)
+    // Coroutines
+    implementation(libs.kotlinx.coroutines.core)
 }
