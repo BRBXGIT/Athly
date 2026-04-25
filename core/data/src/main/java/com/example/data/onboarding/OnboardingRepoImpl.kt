@@ -1,7 +1,7 @@
-package com.example.data.onboarding.repo
+package com.example.data.onboarding
 
-import com.example.data.onboarding.models.OnboardingState
-import com.example.data.onboarding.repo.OnboardingRepo
+import com.example.domain.onboarding.models.OnboardingState
+import com.example.domain.onboarding.repo.OnboardingRepo
 import com.example.local.onboarding.OnboardingPrefsManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map

@@ -1,4 +1,4 @@
-package com.example.data.onboarding.models
+package com.example.domain.onboarding.models
 
 sealed interface OnboardingState {
     data object Loading : OnboardingState

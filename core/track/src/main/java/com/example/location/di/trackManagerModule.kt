@@ -1,11 +1,13 @@
 package com.example.location.di
 
-import com.example.location.track_manager.TrackManager
-import com.example.location.track_manager.TrackManagerImpl
+import com.example.location.track_manager.TrackInteractor
+import com.example.location.track_manager.TrackInteractorImpl
+import com.example.location.track_manager.TrackDataSource
 import org.koin.dsl.module
 
-val trackManagerModule = module {
-    single<TrackManager> {
-        TrackManagerImpl()
-    }
+val trackInteractorModule = module {
+    single { TrackInteractorImpl() }
+
+    single<TrackInteractor> { get<TrackInteractorImpl>() }
+    single<TrackDataSource> { get<TrackInteractorImpl>() }
 }

@@ -29,11 +29,10 @@ dependencies {
     // Core
     implementation(project(":core:local"))
     implementation(project(":core:track"))
+    implementation(project(":core:domain"))
 
     // --- Libraries ---
     // Koin
     implementation(libs.koin.core)
     implementation(libs.koin.android)
-    // Coroutines
-    implementation(libs.kotlinx.coroutines.core)
 }

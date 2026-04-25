@@ -11,7 +11,8 @@ import com.example.common.dispatchers.DispatcherQualifier
 import com.example.location.R
 import com.example.location.common.TrackingState
 import com.example.location.location_client.LocationClient
-import com.example.location.track_manager.TrackManager
+import com.example.location.track_manager.TrackInteractor
+import com.example.location.track_manager.TrackDataSource
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -29,7 +30,8 @@ class TrackService : Service(), KoinComponent {
     private val locationClient: LocationClient by inject()
     private val dispatcherIo: CoroutineDispatcher by inject(DispatcherQualifier.DispatcherIo)
     private val notificationManager: NotificationManager by inject()
-    private val trackManager: TrackManager by inject()
+    private val trackInteractor: TrackInteractor by inject()
+    private val trackDataSource: TrackDataSource by inject()
 
     private val locationScope: CoroutineScope = CoroutineScope(SupervisorJob() + dispatcherIo)
 
@@ -45,10 +47,10 @@ class TrackService : Service(), KoinComponent {
     }
 
     private fun startLocationService() {
-        if (trackManager.trackingState.value == TrackingState.TRACKING) return
+        if (trackDataSource.trackingState.value == TrackingState.TRACKING) return
 
-        val isFirstStart = trackManager.trackingState.value == TrackingState.STOPPED
-        trackManager.trackingState.value = TrackingState.TRACKING
+        val isFirstStart = trackDataSource.trackingState.value == TrackingState.STOPPED
+        trackInteractor.updateTrackingState(TrackingState.TRACKING)
 
         if (isFirstStart) {
             startTimer()
@@ -61,8 +63,8 @@ class TrackService : Service(), KoinComponent {
         locationScope.launch {
             while (true) {
                 delay(1000L)
-                if (trackManager.trackingState.value == TrackingState.TRACKING) {
-                    trackManager.timeSeconds.value++
+                if (trackDataSource.trackingState.value == TrackingState.TRACKING) {
+                    trackInteractor.addSeconds(1)
                     updateNotification()
                 }
             }
@@ -74,7 +76,7 @@ class TrackService : Service(), KoinComponent {
             .getLocationUpdates(2000L)
             .catch { e -> e.printStackTrace() }
             .onEach { location ->
-                if (trackManager.trackingState.value == TrackingState.TRACKING) {
+                if (trackDataSource.trackingState.value == TrackingState.TRACKING) {
                     handleLocationUpdate(location)
                 }
             }
@@ -82,18 +84,16 @@ class TrackService : Service(), KoinComponent {
     }
 
     private fun handleLocationUpdate(location: Location) {
-        val currentPoints = trackManager.pathPoints.value.toMutableList()
+        val currentPoints = trackDataSource.pathPoints.value.toMutableList()
         if (currentPoints.isNotEmpty()) {
             val prevLocation = currentPoints.last()
             val distance = prevLocation.distanceTo(location)
             if (location.accuracy < 20 && distance > 1.0) {
-                trackManager.distanceMeters.value += distance
-                currentPoints.add(location)
-                trackManager.pathPoints.value = currentPoints
+                trackInteractor.updateDistance(distance)
+                trackInteractor.addPathPoint(location)
             }
         } else {
-            currentPoints.add(location)
-            trackManager.pathPoints.value = currentPoints
+            trackInteractor.addPathPoint(location)
         }
     }
 
@@ -102,8 +102,8 @@ class TrackService : Service(), KoinComponent {
     }
 
     private fun buildNotification(): Notification {
-        val timeFormatted = formatTime(trackManager.timeSeconds.value)
-        val distanceKm = "%.2f".format(trackManager.distanceMeters.value / 1000)
+        val timeFormatted = formatTime(trackDataSource.timeSeconds.value)
+        val distanceKm = "%.2f".format(trackDataSource.distanceMeters.value / 1000)
 
         val contentText = getString(
             R.string.tracking_notification_content,
@@ -122,20 +122,16 @@ class TrackService : Service(), KoinComponent {
     }
 
     private fun pauseLocationService() {
-        if (trackManager.trackingState.value == TrackingState.TRACKING) {
-            trackManager.trackingState.value = TrackingState.PAUSED
-        } else if (trackManager.trackingState.value == TrackingState.PAUSED) {
-            trackManager.trackingState.value = TrackingState.TRACKING
+        if (trackDataSource.trackingState.value == TrackingState.TRACKING) {
+            trackInteractor.updateTrackingState(TrackingState.PAUSED)
+        } else if (trackDataSource.trackingState.value == TrackingState.PAUSED) {
+            trackInteractor.updateTrackingState(TrackingState.TRACKING)
         }
         updateNotification()
     }
 
     private fun stopLocationService() {
-        trackManager.trackingState.value = TrackingState.STOPPED
-        trackManager.timeSeconds.value = 0
-        trackManager.distanceMeters.value = 0f
-        trackManager.pathPoints.value = emptyList()
-
+        trackInteractor.reset()
         stopForeground(true)
         stopSelf()
     }

@@ -10,7 +10,7 @@ import com.example.data.di.repoModule
 import com.example.local.di.data_store.dataStoreModule
 import com.example.local.di.prefs_manager.prefsManagerModule
 import com.example.location.di.locationClientModule
-import com.example.location.di.trackManagerModule
+import com.example.location.di.trackInteractorModule
 import com.example.location.track_service.TrackService
 import com.example.onboarding.di.onboardingModule
 import org.koin.android.ext.android.inject
@@ -31,7 +31,7 @@ class AthlyApp : Application() {
                 prefsManagerModule,
                 // Location
                 locationClientModule,
-                trackManagerModule,
+                trackInteractorModule,
                 // Common
                 dispatchersModule,
                 notificationManagerModule,
