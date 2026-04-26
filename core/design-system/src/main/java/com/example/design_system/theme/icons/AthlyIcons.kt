@@ -13,6 +13,7 @@ object AthlyIcons {
         val Pause = R.drawable.ic_pause
         val Lock = R.drawable.ic_lock
         val Unlocked = R.drawable.ic_unlocked
+        val Run = R.drawable.ic_run
     }
 
     object Filled {

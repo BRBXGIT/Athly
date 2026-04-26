@@ -148,7 +148,7 @@ class TrackService : Service(), KoinComponent {
 
     private fun stopLocationService() {
         trackInteractor.reset()
-        stopForeground(true)
+        stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
 

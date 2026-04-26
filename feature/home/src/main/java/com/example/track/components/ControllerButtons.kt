@@ -2,53 +2,30 @@
 
 package com.example.track.components
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
+import androidx.annotation.DrawableRes
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LargeFloatingActionButton
-import androidx.compose.material3.SegmentedButtonDefaults.Icon
-import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.design_system.components.icons.AthlyIcon
-import com.example.design_system.containers.RollingContent
 import com.example.design_system.theme.icons.AthlyIcons
+import com.example.design_system.theme.theme.AthlyTheme
 import com.example.design_system.theme.theme.mColors
 import com.example.design_system.theme.theme.mDimens
+import com.example.design_system.theme.theme.mMotionScheme
 import com.example.domain.track.models.TrackState
 import com.example.track.home.HomeIntent
 
@@ -58,5 +35,98 @@ fun BoxScope.ControllerButtons(
     onIntent: (HomeIntent) -> Unit,
     isControllerLocked: Boolean,
 ) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(mDimens.paddingSmall),
+        modifier = Modifier.align(Alignment.BottomCenter)
+    ) {
+        val paused = trackState == TrackState.PAUSED
+        ControllerButton(
+            icon = if (paused) AthlyIcons.Outlined.Play else AthlyIcons.Outlined.Pause,
+            checked = paused,
+            enabled = !isControllerLocked,
+            onClick = { onIntent(HomeIntent.ContinueOrPauseTraining) }
+        )
 
+        ControllerButton(
+            icon = if (trackState == TrackState.STOPPED) {
+                AthlyIcons.Outlined.Run
+            } else {
+                if (isControllerLocked) AthlyIcons.Outlined.Lock else AthlyIcons.Outlined.Unlocked
+            },
+            checked = trackState != TrackState.STOPPED && isControllerLocked,
+            onClick = {
+                if (trackState == TrackState.STOPPED) {
+                    onIntent(HomeIntent.StartTraining)
+                } else {
+                    onIntent(HomeIntent.ToggleLock)
+                }
+            }
+        )
+
+        ControllerButton(
+            icon = AthlyIcons.Outlined.Stop,
+            onClick = { onIntent(HomeIntent.StopTraining) },
+            enabled = !isControllerLocked
+        )
+    }
+}
+
+@Composable
+private fun ControllerButton(
+    @DrawableRes icon: Int,
+    checked: Boolean = false,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    val padding by animateDpAsState(
+        targetValue = if (checked) mDimens.paddingLarge else mDimens.paddingMedium,
+        animationSpec = mMotionScheme.fastSpatialSpec(), label = "padding"
+    )
+    val shapeSize by animateDpAsState(
+        targetValue = if (checked) 16.dp else 12.dp,
+        animationSpec = mMotionScheme.fastSpatialSpec(), label = "shape"
+    )
+    val containerColor by animateColorAsState(
+        targetValue = if (checked) mColors.primary else mColors.primaryContainer,
+        animationSpec = mMotionScheme.fastEffectsSpec(), label = "container"
+    )
+    val contentColor by animateColorAsState(
+        targetValue = if (enabled) {
+            if (checked) mColors.onPrimary else mColors.onPrimaryContainer
+        } else {
+            if (checked) mColors.onPrimary.copy(alpha = 0.5f) else mColors.onPrimaryContainer.copy(alpha = 0.5f)
+        },
+        animationSpec = mMotionScheme.fastEffectsSpec(), label = "content"
+    )
+
+    Surface(
+        contentColor = contentColor,
+        color = containerColor,
+        onClick = onClick,
+        shape = RoundedCornerShape(shapeSize),
+        enabled = enabled,
+        shadowElevation = if (checked) 4.dp else 0.dp
+    ) {
+        AthlyIcon(
+            icon = icon,
+            modifier = Modifier
+                .padding(padding)
+                .size(32.dp)
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun ControllerButtonPreview() {
+    AthlyTheme {
+        Box {
+            ControllerButtons(
+                trackState = TrackState.TRACKING,
+                onIntent = {},
+                isControllerLocked = false
+            )
+        }
+    }
 }
