@@ -19,4 +19,6 @@ dependencies {
     // --- Libraries ---
     // Coroutines
     api(libs.kotlinx.coroutines.core)
+    // Compose immutable list
+    api(libs.kotlinx.collections.immutable)
 }

@@ -1,0 +1,43 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
+package com.example.track.home
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.material3.BottomSheetScaffold
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import com.example.design_system.theme.theme.mColors
+import com.example.track.components.ControllerButtons
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun Home(
+    state: HomeState,
+    onIntent: (HomeIntent) -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(mColors.background)
+            .systemBarsPadding()
+    ) {
+        BottomSheetScaffold(
+            sheetContent = {},
+        ) { innerPadding ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+            ) {
+                ControllerButtons(
+                    trackState = state.track.trackState,
+                    onIntent = onIntent,
+                    isControllerLocked = state.isControllerLocked
+                )
+            }
+        }
+    }
+}

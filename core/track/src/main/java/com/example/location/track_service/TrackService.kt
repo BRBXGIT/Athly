@@ -2,6 +2,7 @@ package com.example.location.track_service
 
 import android.app.Notification
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
 import android.location.Location
@@ -111,13 +112,28 @@ class TrackService : Service(), KoinComponent {
             distanceKm
         )
 
+        val activityIntent = Intent(
+            /* packageContext = */ this,
+            /* cls = */ Class.forName("com.example.athly.app.MainActivity")
+        ).apply {
+            action = Intent.ACTION_MAIN
+            addCategory(Intent.CATEGORY_LAUNCHER)
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
+        }
+        val pendingIntent = PendingIntent.getActivity(
+            /* context = */ this,
+            /* requestCode = */ 0,
+            /* intent = */ activityIntent,
+            /* flags = */ PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+
         return NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)
             .setContentTitle(getString(R.string.tracking_notification_title))
             .setContentText(contentText)
             .setSmallIcon(android.R.drawable.ic_media_play)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            // TODO Add PendingIntent
+            .setContentIntent(pendingIntent)
             .build()
     }
 

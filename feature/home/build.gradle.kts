@@ -36,7 +36,7 @@ dependencies {
     // Core
     implementation(project(":core:common"))
     implementation(project(":core:design-system"))
-    implementation(project(":core:data"))
+    implementation(project(":core:domain"))
 
     // --- Libraries ---
     // Navigation
@@ -52,4 +52,7 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
     // Google play location services
     implementation(libs.play.services.location)
+    // Koin
+    implementation(libs.koin.androidx.compose)
+    implementation(libs.koin.core)
 }

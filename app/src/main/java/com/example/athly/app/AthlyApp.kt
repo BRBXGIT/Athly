@@ -13,6 +13,7 @@ import com.example.location.di.locationClientModule
 import com.example.location.di.trackInteractorModule
 import com.example.location.track_service.TrackService
 import com.example.onboarding.di.onboardingModule
+import com.example.track.di.homeModule
 import org.koin.android.ext.android.inject
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
@@ -39,6 +40,7 @@ class AthlyApp : Application() {
                 repoModule,
                 // Features
                 onboardingModule,
+                homeModule,
                 // App
                 appStartingModule
             )

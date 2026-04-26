@@ -30,9 +30,6 @@ android {
 
 dependencies {
 
-    // --- Modules ---
-    implementation(project(":core:data"))
-
     // --- Libraries ---
     // Viewmodel lifecycle
     implementation(libs.androidx.lifecycle.viewmodel.ktx)

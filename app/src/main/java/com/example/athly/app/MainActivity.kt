@@ -9,7 +9,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.athly.navigation.NavGraph
 import com.example.athly.starting.AppStartingVM
 import com.example.design_system.theme.theme.AthlyTheme
-import com.example.data.onboarding.models.OnboardingState
+import com.example.domain.onboarding.models.OnboardingState
 import com.example.onboarding.navigation.OnboardingRoute
 import com.example.track.navigation.HomeRoute
 import org.koin.androidx.compose.koinViewModel

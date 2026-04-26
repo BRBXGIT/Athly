@@ -53,9 +53,10 @@ dependencies {
     // Core
     implementation(project(":core:design-system"))
     implementation(project(":core:local"))
-    implementation(project(":core:data"))
+    implementation(project(":core:domain"))
     implementation(project(":core:common"))
     implementation(project(":core:track"))
+    implementation(project(":core:data"))
     // Feature
     implementation(project(":feature:onboarding"))
     implementation(project(":feature:home"))

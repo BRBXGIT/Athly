@@ -1,9 +1,9 @@
 package com.example.data.di
 
 import com.example.data.onboarding.OnboardingRepoImpl
-import com.example.data.onboarding.repo.OnboardingRepo
-import com.example.data.track.repo.TrackRepo
 import com.example.data.track.TrackRepoImpl
+import com.example.domain.onboarding.repo.OnboardingRepo
+import com.example.domain.track.repo.TrackRepo
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 

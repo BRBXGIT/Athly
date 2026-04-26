@@ -8,7 +8,11 @@ object AthlyIcons {
     }
 
     object Outlined {
-
+        val Play = R.drawable.ic_play
+        val Stop = R.drawable.ic_stop
+        val Pause = R.drawable.ic_pause
+        val Lock = R.drawable.ic_lock
+        val Unlocked = R.drawable.ic_unlocked
     }
 
     object Filled {

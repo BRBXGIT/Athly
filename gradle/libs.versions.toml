@@ -65,6 +65,9 @@ kotlinx-coroutines = "1.10.2"
 # Google play services location
 playServicesLocation = "21.3.0"
 
+# Collections immutable
+kotlinxCollectionsImmutable = "0.4.0"
+
 # Testing
 mockk = "1.14.9"
 junit = "4.13.2"
@@ -137,6 +140,9 @@ kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-cor
 
 # Google play services location
 play-services-location = { module = "com.google.android.gms:play-services-location", version.ref = "playServicesLocation" }
+
+# Collections immutable
+kotlinx-collections-immutable = { module = "org.jetbrains.kotlinx:kotlinx-collections-immutable", version.ref = "kotlinxCollectionsImmutable" }
 
 # Unit tests
 junit = { group = "junit", name = "junit", version.ref = "junit" }
