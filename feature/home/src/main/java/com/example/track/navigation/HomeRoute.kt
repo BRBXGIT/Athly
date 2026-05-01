@@ -57,7 +57,7 @@ private fun HandleLocationExceptions(
     exceptions: Flow<TrackException>,
     snackbarHostState: SnackbarHostState,
 ) {
-    val gpsDeniedStringRes = stringResource(R.string.enabling_gps_denied)
+    val gpsDeniedStringRes = stringResource(R.string.gps_exception_message)
     val snackbarScope = rememberCoroutineScope()
     val settingResultRequest = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartIntentSenderForResult()
@@ -73,13 +73,14 @@ private fun HandleLocationExceptions(
         }
     }
 
+    val networkExceptionMessage = stringResource(R.string.network_exception_message)
     val context = LocalContext.current
     LaunchedEffect(exceptions) {
         exceptions.collect { exception ->
             when (exception) {
                 is TrackException.Network ->
                     snackbarHostState.showSnackbar(
-                        message = exception.message,
+                        message = networkExceptionMessage,
                         withDismissAction = true,
                         duration = SnackbarDuration.Indefinite,
                     )

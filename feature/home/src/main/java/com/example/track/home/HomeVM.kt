@@ -3,8 +3,10 @@ package com.example.track.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.common.utils.toLazily
+import com.example.domain.track.models.TrackException
 import com.example.domain.track.repo.TrackRepo
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -17,7 +19,7 @@ class HomeVM(
     private val _state = MutableStateFlow(HomeState())
     val state = _state.toLazily(HomeState())
 
-    val locationExceptions = trackRepo.exceptions
+    val locationExceptions: Flow<TrackException> = trackRepo.exceptions
 
     init {
         observeTrackState()

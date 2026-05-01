@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="enabling_gps_denied">Without GPS an app can not count distance and create route</string>
+    <string name="network_exception_message">An network required for more precise location</string>
+    <string name="gps_exception_message">Without GPS an app can not count distance and create route</string>
 </resources>
