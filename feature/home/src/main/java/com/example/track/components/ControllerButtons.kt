@@ -3,8 +3,12 @@
 package com.example.track.components
 
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -30,7 +34,8 @@ import com.example.domain.track.models.TrackState
 import com.example.track.home.HomeIntent
 
 @Composable
-fun BoxScope.ControllerButtons(
+fun ControllerButtons(
+    modifier: Modifier = Modifier,
     trackState: TrackState,
     onIntent: (HomeIntent) -> Unit,
     isControllerLocked: Boolean,
@@ -38,10 +43,12 @@ fun BoxScope.ControllerButtons(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(mDimens.paddingSmall),
-        modifier = Modifier.align(Alignment.BottomCenter)
+        modifier = modifier
     ) {
+        val additionalButtonsVisible = trackState != TrackState.STOPPED
         val paused = trackState == TrackState.PAUSED
         ControllerButton(
+            visible = additionalButtonsVisible,
             icon = if (paused) AthlyIcons.Outlined.Play else AthlyIcons.Outlined.Pause,
             checked = paused,
             enabled = !isControllerLocked,
@@ -65,6 +72,7 @@ fun BoxScope.ControllerButtons(
         )
 
         ControllerButton(
+            visible = additionalButtonsVisible,
             icon = AthlyIcons.Outlined.Stop,
             onClick = { onIntent(HomeIntent.StopTraining) },
             enabled = !isControllerLocked
@@ -75,6 +83,7 @@ fun BoxScope.ControllerButtons(
 @Composable
 private fun ControllerButton(
     @DrawableRes icon: Int,
+    visible: Boolean = true,
     checked: Boolean = false,
     enabled: Boolean = true,
     onClick: () -> Unit,
@@ -100,20 +109,26 @@ private fun ControllerButton(
         animationSpec = mMotionScheme.fastEffectsSpec(), label = "content"
     )
 
-    Surface(
-        contentColor = contentColor,
-        color = containerColor,
-        onClick = onClick,
-        shape = RoundedCornerShape(shapeSize),
-        enabled = enabled,
-        shadowElevation = if (checked) 4.dp else 0.dp
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(tween(250)),
+        exit = fadeOut(tween(250)),
     ) {
-        AthlyIcon(
-            icon = icon,
-            modifier = Modifier
-                .padding(padding)
-                .size(32.dp)
-        )
+        Surface(
+            contentColor = contentColor,
+            color = containerColor,
+            onClick = onClick,
+            shape = RoundedCornerShape(shapeSize),
+            enabled = enabled,
+            shadowElevation = if (checked) 4.dp else 0.dp
+        ) {
+            AthlyIcon(
+                icon = icon,
+                modifier = Modifier
+                    .padding(padding)
+                    .size(32.dp)
+            )
+        }
     }
 }
 

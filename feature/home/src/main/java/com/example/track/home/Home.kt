@@ -10,9 +10,12 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.example.design_system.theme.theme.mColors
+import com.example.design_system.theme.theme.mDimens
 import com.example.track.components.ControllerButtons
+import com.example.track.components.TimeAndDistance
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -34,10 +37,21 @@ fun Home(
                     .fillMaxSize()
                     .padding(innerPadding)
             ) {
+                TimeAndDistance(
+                    meters = state.track.distanceMeters,
+                    seconds = state.track.timeSeconds,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(mDimens.paddingMedium)
+                )
+
                 ControllerButtons(
                     trackState = state.track.trackState,
                     onIntent = onIntent,
-                    isControllerLocked = state.isControllerLocked
+                    isControllerLocked = state.isControllerLocked,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = mDimens.paddingExtraLarge)
                 )
             }
         }

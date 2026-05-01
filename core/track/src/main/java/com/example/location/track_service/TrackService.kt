@@ -9,6 +9,8 @@ import android.location.Location
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import com.example.common.dispatchers.DispatcherQualifier
+import com.example.common.formatters.formatDistanceKM
+import com.example.common.formatters.formatTimeHMS
 import com.example.location.R
 import com.example.location.common.TrackingState
 import com.example.location.location_client.LocationClient
@@ -103,12 +105,12 @@ class TrackService : Service(), KoinComponent {
     }
 
     private fun buildNotification(): Notification {
-        val timeFormatted = formatTime(trackDataSource.timeSeconds.value)
-        val distanceKm = "%.2f".format(trackDataSource.distanceMeters.value / 1000)
+        val timeFormatted = trackDataSource.timeSeconds.value.formatTimeHMS()
+        val distanceKm = trackDataSource.distanceMeters.value.formatDistanceKM()
 
         val contentText = getString(
-            R.string.tracking_notification_content,
-            timeFormatted,
+            /* resId = */ R.string.tracking_notification_content,
+            /* ...formatArgs = */ timeFormatted,
             distanceKm
         )
 
@@ -150,13 +152,6 @@ class TrackService : Service(), KoinComponent {
         trackInteractor.reset()
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
-    }
-
-    private fun formatTime(seconds: Long): String {
-        val h = seconds / 3600
-        val m = (seconds % 3600) / 60
-        val s = seconds % 60
-        return if (h > 0) "%02d:%02d:%02d".format(h, m, s) else "%02d:%02d".format(m, s)
     }
 
     override fun onDestroy() {

@@ -10,7 +10,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.track"
+    namespace = "com.example.home"
     compileSdk = 36
 
     defaultConfig { minSdk = 29 }
