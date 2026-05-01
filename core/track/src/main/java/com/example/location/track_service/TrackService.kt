@@ -7,11 +7,12 @@ import android.app.Service
 import android.content.Intent
 import android.location.Location
 import android.os.IBinder
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.example.common.dispatchers.DispatcherQualifier
 import com.example.common.formatters.formatDistanceKM
 import com.example.common.formatters.formatTimeHMS
-import com.example.location.R
+import com.example.track.R
 import com.example.location.common.TrackingState
 import com.example.location.location_client.LocationClient
 import com.example.location.track_manager.TrackInteractor
@@ -77,7 +78,9 @@ class TrackService : Service(), KoinComponent {
     private fun observeLocation() {
         locationClient
             .getLocationUpdates(2000L)
-            .catch { e -> e.printStackTrace() }
+            .catch {
+                trackInteractor.emitException(it as LocationClient.LocationException)
+            }
             .onEach { location ->
                 if (trackDataSource.trackingState.value == TrackingState.TRACKING) {
                     handleLocationUpdate(location)

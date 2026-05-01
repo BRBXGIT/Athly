@@ -2,8 +2,11 @@ package com.example.location.track_manager
 
 import android.location.Location
 import com.example.location.common.TrackingState
+import com.example.location.location_client.LocationClient
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 
 class TrackInteractorImpl : TrackInteractor, TrackDataSource {
@@ -20,6 +23,9 @@ class TrackInteractorImpl : TrackInteractor, TrackDataSource {
     private val _trackingState = MutableStateFlow(TrackingState.STOPPED)
     override val trackingState = _trackingState.asStateFlow()
 
+    private val _locationExceptions = Channel<LocationClient.LocationException>(Channel.BUFFERED)
+    override val exception = _locationExceptions.receiveAsFlow()
+
     override fun addSeconds(seconds: Long) {
         _timeSeconds.value += seconds
     }
@@ -34,6 +40,10 @@ class TrackInteractorImpl : TrackInteractor, TrackDataSource {
 
     override fun updateTrackingState(state: TrackingState) {
         _trackingState.value = state
+    }
+
+    override suspend fun emitException(exception: LocationClient.LocationException) {
+        _locationExceptions.send(exception)
     }
 
     override fun reset() {

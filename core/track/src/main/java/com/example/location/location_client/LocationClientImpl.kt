@@ -1,5 +1,6 @@
 package com.example.location.location_client
 
+import com.example.track.R
 import android.annotation.SuppressLint
 import android.content.Context
 import android.location.Location
@@ -30,8 +31,20 @@ class LocationClientImpl(
                 locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
 
             when {
-                !isGpsEnabled -> throw LocationClient.LocationException(LocationExceptionValue.GPS_DISABLED)
-                !isNetworkEnabled -> throw LocationClient.LocationException(LocationExceptionValue.NETWORK_DISABLED)
+                !isGpsEnabled -> {
+                    val message = context.getString(R.string.gps_exception_message)
+                    throw LocationClient.LocationException(
+                        message = message,
+                        exception = LocationExceptionValue.GPS_DISABLED
+                    )
+                }
+                !isNetworkEnabled -> {
+                    val message = context.getString(R.string.network_exception_message)
+                    throw LocationClient.LocationException(
+                        message = message,
+                        exception = LocationExceptionValue.NETWORK_DISABLED
+                    )
+                }
             }
 
             val request: LocationRequest = LocationRequest.create()

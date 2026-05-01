@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="enabling_gps_denied">Без GPS приложение не сможет строить маршрут и считать дистанцию</string>
+</resources>

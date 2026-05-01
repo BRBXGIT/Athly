@@ -17,6 +17,8 @@ class HomeVM(
     private val _state = MutableStateFlow(HomeState())
     val state = _state.toLazily(HomeState())
 
+    val locationExceptions = trackRepo.exceptions
+
     init {
         observeTrackState()
     }

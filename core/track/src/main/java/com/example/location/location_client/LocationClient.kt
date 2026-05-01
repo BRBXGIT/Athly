@@ -8,5 +8,8 @@ interface LocationClient {
 
     fun getLocationUpdates(interval: Long): Flow<Location>
 
-    class LocationException(val exception: LocationExceptionValue): Exception()
+    data class LocationException(
+        override val message: String,
+        val exception: LocationExceptionValue,
+    ): Exception()
 }

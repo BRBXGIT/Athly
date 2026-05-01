@@ -5,18 +5,22 @@ import android.content.Intent
 import android.location.Location
 import com.example.domain.track.models.PathPoint
 import com.example.domain.track.models.Track
+import com.example.domain.track.models.TrackException
 import com.example.domain.track.models.TrackState
 import com.example.domain.track.repo.TrackRepo
+import com.example.location.common.LocationExceptionValue
 import com.example.location.common.TrackingState
+import com.example.location.location_client.LocationClient
 import com.example.location.track_manager.TrackDataSource
 import com.example.location.track_service.TrackService
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 
 class TrackRepoImpl(
     private val context: Context,
-    trackDataSource: TrackDataSource
+    private val trackDataSource: TrackDataSource
 ) : TrackRepo {
 
     override val track: Flow<Track> = combine(
@@ -32,6 +36,9 @@ class TrackRepoImpl(
             trackState = state.toTrackState(),
         )
     }
+
+    override val exceptions: Flow<TrackException>
+        get() = trackDataSource.exception.map { it.toTrackException() }
 
     override fun startService() {
         sendCommand(TrackService.ACTION_START)
@@ -67,5 +74,11 @@ class TrackRepoImpl(
             TrackingState.TRACKING -> TrackState.TRACKING
             TrackingState.PAUSED -> TrackState.PAUSED
             TrackingState.STOPPED -> TrackState.STOPPED
+        }
+
+    private fun LocationClient.LocationException.toTrackException(): TrackException =
+        when (this.exception) {
+            LocationExceptionValue.NETWORK_DISABLED -> TrackException.Network(this.message)
+            LocationExceptionValue.GPS_DISABLED -> TrackException.GPS
         }
 }
