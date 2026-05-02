@@ -39,6 +39,8 @@ dependencies {
     implementation(project(":core:domain"))
 
     // --- Libraries ---
+    // Map libre
+    implementation(libs.maplibre.compose.material3)
     // Navigation
     implementation(libs.navigation.compose)
     // Material 3

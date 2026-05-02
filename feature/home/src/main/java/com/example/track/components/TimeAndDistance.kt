@@ -28,7 +28,7 @@ fun TimeAndDistance(
     Surface(
         shape = mShapes.small,
         modifier = modifier,
-        color = mColors.surfaceContainerHigh,
+        color = mColors.secondaryContainer,
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,

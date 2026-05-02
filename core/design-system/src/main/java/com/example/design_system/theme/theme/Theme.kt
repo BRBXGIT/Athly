@@ -8,7 +8,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import com.example.design_system.theme.colors.DarkGreenAppleScheme
 import com.example.design_system.theme.colors.DarkLavenderScheme
+import com.example.design_system.theme.colors.LightGreenAppleScheme
 import com.example.design_system.theme.colors.LightLavenderScheme
 
 /**
