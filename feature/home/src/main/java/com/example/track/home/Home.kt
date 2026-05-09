@@ -4,22 +4,27 @@ package com.example.track.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.example.design_system.theme.theme.mColors
 import com.example.design_system.theme.theme.mDimens
-import com.example.design_system.theme.theme.mShapes
+import com.example.domain.track.models.murmanskMockTrack
 import com.example.track.components.ControllerButtons
 import com.example.track.components.Map
 import com.example.track.components.TimeAndDistance
@@ -32,15 +37,32 @@ fun Home(
     onIntent: (HomeIntent) -> Unit,
 ) {
     BottomSheetScaffold(
-        sheetShape = mShapes.medium,
+        sheetPeekHeight = 128.dp,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         sheetContent = {
-            Box(Modifier.navigationBarsPadding()) {
-
+            Box(
+                modifier = Modifier
+                    .systemBarsPadding()
+                    .fillMaxHeight(0.6f)
+            ) {
+                val mediumPadding = mDimens.paddingMedium
+                LazyColumn(
+                    contentPadding = PaddingValues(
+                        top = mediumPadding,
+                        bottom = mediumPadding,
+                    )
+                ) {
+                    items(100) {
+                        Text(
+                            text = it.toString()
+                        )
+                    }
+                }
             }
         },
     ) { innerPadding ->
         Map(
+            points = murmanskMockTrack.pathPoints,
             modifier = Modifier
                 .fillMaxSize()
                 .background(mColors.background)
