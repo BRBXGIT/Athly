@@ -82,8 +82,6 @@ class TrackRepoImpl(
 
     private fun LocationClient.Exception.toTrackException(): TrackException =
         when (this.value) {
-            LocationException.NetworkDisabled -> TrackException.NetworkDisabled
             LocationException.GpsDisabled -> TrackException.GpsDisabled
-            LocationException.AllDisabled -> TrackException.AllDisabled
         }
 }

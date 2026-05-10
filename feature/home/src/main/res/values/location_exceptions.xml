@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="turn_on_wifi_recommendation">We recommend to turn on Wi-Fi for best performance</string>
-    <string name="turn_on_gps_recommendation">We recommend to turn on GPS, without it accuracy will be bad</string>
-    <string name="all_disabled_message">We can\'t create route without GPS or Wi-Fi</string>
+    <string name="gps_disabled_message">We can\'t create route without GPS or Wi-Fi</string>
 </resources>

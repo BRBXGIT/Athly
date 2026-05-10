@@ -31,18 +31,10 @@ class LocationClientImpl(
             val isNetworkEnabled: Boolean =
                 locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
 
-            when {
-                !isGpsEnabled && !isNetworkEnabled -> {
-                    emitException(LocationException.AllDisabled)
-                    close()
-                    return@callbackFlow
-                }
-                !isGpsEnabled -> {
-                    emitException(LocationException.GpsDisabled)
-                }
-                !isNetworkEnabled -> {
-                    emitException(LocationException.NetworkDisabled)
-                }
+            if (!isGpsEnabled && !isNetworkEnabled) {
+                emitException(LocationException.GpsDisabled)
+                close()
+                return@callbackFlow
             }
 
             val request: LocationRequest = LocationRequest.create()

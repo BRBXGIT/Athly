@@ -5,16 +5,13 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.collection.scatterSetOf
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -31,7 +28,6 @@ import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.LocationSettingsRequest
 import com.google.android.gms.location.Priority
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -66,64 +62,33 @@ private fun HandleLocationExceptions(
     val context = LocalContext.current
     val snackbarScope = rememberCoroutineScope()
 
-    val gpsRecommendationMessage = stringResource(R.string.turn_on_gps_recommendation)
-    val wifiRecommendationMessage = stringResource(R.string.turn_on_wifi_recommendation)
-    val allDisabledMessage = stringResource(R.string.all_disabled_message)
-
-    var lastPendingException by remember { mutableStateOf<TrackException?>(null) }
+    val gpsDisabledMessage = stringResource(R.string.gps_disabled_message)
 
     val settingResultRequest = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartIntentSenderForResult()
     ) { activityResult ->
-        if (activityResult.resultCode == android.app.Activity.RESULT_OK) {
-            if (lastPendingException == TrackException.AllDisabled) {
-                onIntent(HomeIntent.RestartLocation)
-                snackbarHostState.sendSnackbar(wifiRecommendationMessage, snackbarScope)
-            }
-            if (lastPendingException == TrackException.NetworkDisabled) {
-                snackbarHostState.sendSnackbar(wifiRecommendationMessage, snackbarScope)
-            }
+        val isOk = activityResult.resultCode == android.app.Activity.RESULT_OK
+        if (isOk) {
+            onIntent(HomeIntent.RestartLocation)
         } else {
-            if (lastPendingException == TrackException.AllDisabled) {
-                onIntent(HomeIntent.StopTraining)
-                snackbarHostState.sendSnackbar(allDisabledMessage, snackbarScope)
-            }
-            if (lastPendingException == TrackException.GpsDisabled) {
-                snackbarHostState.sendSnackbar(gpsRecommendationMessage, snackbarScope)
+            onIntent(HomeIntent.StopTraining)
+            snackbarScope.launch {
+                snackbarHostState.showSnackbar(
+                    message = gpsDisabledMessage,
+                    withDismissAction = true,
+                    duration = SnackbarDuration.Short,
+                )
             }
         }
-        lastPendingException = null
     }
 
     LaunchedEffect(exceptions) {
         exceptions.collect { exception ->
             when (exception) {
-                TrackException.AllDisabled -> {
-                    lastPendingException = exception
+                TrackException.GpsDisabled ->
                     showGpsDialog(context, settingResultRequest)
-                }
-                TrackException.GpsDisabled -> {
-                    lastPendingException = exception
-                    showGpsDialog(context, settingResultRequest)
-                }
-                TrackException.NetworkDisabled ->
-                    snackbarHostState.sendSnackbar(wifiRecommendationMessage, snackbarScope)
             }
         }
-    }
-}
-
-private fun SnackbarHostState.sendSnackbar(
-    message: String,
-    scope: CoroutineScope,
-    duration: SnackbarDuration = SnackbarDuration.Short
-) {
-    scope.launch {
-        showSnackbar(
-            message = message,
-            withDismissAction = true,
-            duration = duration,
-        )
     }
 }
 
