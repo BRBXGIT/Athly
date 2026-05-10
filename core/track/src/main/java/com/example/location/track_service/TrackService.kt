@@ -5,9 +5,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
-import android.location.Location
 import android.os.IBinder
-import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import com.example.common.dispatchers.DispatcherQualifier
 import com.example.common.formatters.formatDistanceKM
@@ -22,7 +20,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -70,18 +68,8 @@ class TrackService : Service(), KoinComponent {
     private fun startTimer() {
         timerJob?.cancel()
         timerJob = locationScope.launch {
-            var lastTickTime = SystemClock.elapsedRealtime()
-
-            while (trackDataSource.trackingState.value == TrackingState.TRACKING) {
-                delay(1000L)
-                val currentTime = SystemClock.elapsedRealtime()
-                val timeDelta = currentTime - lastTickTime
-                if (timeDelta >= 1000L) {
-                    val secondsToAdd = (timeDelta / 1000L)
-                    trackInteractor.addSeconds(secondsToAdd)
-                    lastTickTime += (secondsToAdd * 1000L)
-                    updateNotification()
-                }
+            trackInteractor.tickTimer {
+                updateNotification()
             }
         }
     }
@@ -91,28 +79,16 @@ class TrackService : Service(), KoinComponent {
 
         locationJob = locationClient
             .getLocationUpdates(2000L)
+            .catch {
+                val exception = it as LocationClient.Exception
+                trackInteractor.emitException(exception)
+            }
             .onEach { location ->
                 if (trackDataSource.trackingState.value == TrackingState.TRACKING) {
-                    handleLocationUpdate(location)
+                    trackInteractor.processLocaiton(location)
                 }
             }
             .launchIn(locationScope)
-    }
-
-    private fun handleLocationUpdate(location: Location) {
-        if (location.accuracy > 20f) return
-
-        val currentPoints = trackDataSource.pathPoints.value
-        if (currentPoints.isNotEmpty()) {
-            val prevLocation = currentPoints.last()
-            val distance = prevLocation.distanceTo(location)
-            if (distance > 1.0) {
-                trackInteractor.updateDistance(distance)
-                trackInteractor.addPathPoint(location)
-            }
-        } else {
-            trackInteractor.addPathPoint(location)
-        }
     }
 
     private fun updateNotification() {

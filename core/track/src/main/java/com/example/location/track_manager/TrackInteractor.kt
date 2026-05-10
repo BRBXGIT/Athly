@@ -6,10 +6,9 @@ import com.example.location.location_client.LocationClient
 
 interface TrackInteractor {
 
-    fun addSeconds(seconds: Long)
-    fun updateDistance(meters: Float)
-    fun addPathPoint(point: Location)
+    fun processLocaiton(location: Location)
     fun updateTrackingState(state: TrackingState)
-    suspend fun emitException(exception: LocationClient.Exception)
     fun reset()
+    suspend fun tickTimer(onUpdate: () -> Unit)
+    suspend fun emitException(exception: LocationClient.Exception)
 }

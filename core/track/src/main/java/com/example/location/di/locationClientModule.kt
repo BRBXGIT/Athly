@@ -15,7 +15,6 @@ val locationClientModule = module {
         LocationClientImpl(
             context = androidContext(),
             client = get(),
-            trackInteractor = get(),
         )
     }
 }

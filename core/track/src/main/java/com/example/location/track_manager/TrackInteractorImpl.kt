@@ -1,9 +1,12 @@
 package com.example.location.track_manager
 
 import android.location.Location
+import android.os.SystemClock
+import android.util.Log
 import com.example.location.common.TrackingState
 import com.example.location.location_client.LocationClient
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -26,16 +29,36 @@ class TrackInteractorImpl : TrackInteractor, TrackDataSource {
     private val _exceptions = Channel<LocationClient.Exception>(Channel.BUFFERED)
     override val exception = _exceptions.receiveAsFlow()
 
-    override fun addSeconds(seconds: Long) {
-        _timeSeconds.value += seconds
+    override suspend fun tickTimer(onUpdate: () -> Unit) {
+        var lastTickTime = SystemClock.elapsedRealtime()
+
+        while (trackingState.value == TrackingState.TRACKING) {
+            delay(1000L)
+            val currentTime = SystemClock.elapsedRealtime()
+            val timeDelta = currentTime - lastTickTime
+            if (timeDelta >= 1000L) {
+                val secondsToAdd = (timeDelta / 1000L)
+                _timeSeconds.value += secondsToAdd
+                lastTickTime += (secondsToAdd * 1000L)
+                onUpdate()
+            }
+        }
     }
 
-    override fun updateDistance(meters: Float) {
-        _distanceMeters.value += meters
-    }
+    override fun processLocaiton(location: Location) {
+        if (location.accuracy > 20f) return
 
-    override fun addPathPoint(point: Location) {
-        _pathPoints.update { currentList -> currentList + point }
+        val currentPoints = pathPoints.value
+        if (currentPoints.isNotEmpty()) {
+            val prevLocation = currentPoints.last()
+            val distance = prevLocation.distanceTo(location)
+            if (distance > 1.0) {
+                _distanceMeters.value += distance
+                _pathPoints.update { currentList -> currentList + location }
+            }
+        } else {
+            _pathPoints.update { currentList -> currentList + location }
+        }
     }
 
     override fun updateTrackingState(state: TrackingState) {

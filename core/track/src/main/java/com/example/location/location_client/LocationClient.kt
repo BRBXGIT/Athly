@@ -8,5 +8,5 @@ interface LocationClient {
 
     fun getLocationUpdates(interval: Long): Flow<Location>
 
-    data class Exception(val value: LocationException)
+    data class Exception(val value: LocationException) : kotlin.Exception()
 }

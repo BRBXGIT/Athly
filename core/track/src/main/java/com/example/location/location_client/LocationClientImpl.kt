@@ -6,7 +6,6 @@ import android.location.Location
 import android.location.LocationManager
 import android.os.Looper
 import com.example.location.common.LocationException
-import com.example.location.track_manager.TrackInteractor
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
@@ -19,7 +18,6 @@ import kotlinx.coroutines.launch
 class LocationClientImpl(
     private val context: Context,
     private val client: FusedLocationProviderClient,
-    private val trackInteractor: TrackInteractor,
 ) : LocationClient {
 
     override fun getLocationUpdates(interval: Long): Flow<Location> {
@@ -32,9 +30,7 @@ class LocationClientImpl(
                 locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
 
             if (!isGpsEnabled && !isNetworkEnabled) {
-                emitException(LocationException.GpsDisabled)
-                close()
-                return@callbackFlow
+                throw LocationClient.Exception(LocationException.GpsDisabled)
             }
 
             val request: LocationRequest = LocationRequest.create()
@@ -61,9 +57,5 @@ class LocationClientImpl(
                 client.removeLocationUpdates(locationCallback)
             }
         }
-    }
-
-    private suspend fun emitException(exception: LocationException) {
-        trackInteractor.emitException(LocationClient.Exception(exception))
     }
 }
