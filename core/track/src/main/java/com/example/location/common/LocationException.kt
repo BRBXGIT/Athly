@@ -1,6 +1,7 @@
 package com.example.location.common
 
-enum class LocationExceptionValue {
-    NETWORK_DISABLED,
-    GPS_DISABLED,
+enum class LocationException {
+    NetworkDisabled,
+    GpsDisabled,
+    AllDisabled,
 }

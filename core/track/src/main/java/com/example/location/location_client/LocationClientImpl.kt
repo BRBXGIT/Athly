@@ -5,7 +5,8 @@ import android.content.Context
 import android.location.Location
 import android.location.LocationManager
 import android.os.Looper
-import com.example.location.common.LocationExceptionValue
+import com.example.location.common.LocationException
+import com.example.location.track_manager.TrackInteractor
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
@@ -17,7 +18,8 @@ import kotlinx.coroutines.launch
 
 class LocationClientImpl(
     private val context: Context,
-    private val client: FusedLocationProviderClient
+    private val client: FusedLocationProviderClient,
+    private val trackInteractor: TrackInteractor,
 ) : LocationClient {
 
     override fun getLocationUpdates(interval: Long): Flow<Location> {
@@ -30,15 +32,16 @@ class LocationClientImpl(
                 locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
 
             when {
+                !isGpsEnabled && !isNetworkEnabled -> {
+                    emitException(LocationException.AllDisabled)
+                    close()
+                    return@callbackFlow
+                }
                 !isGpsEnabled -> {
-                    throw LocationClient.LocationException(
-                        exception = LocationExceptionValue.GPS_DISABLED
-                    )
+                    emitException(LocationException.GpsDisabled)
                 }
                 !isNetworkEnabled -> {
-                    throw LocationClient.LocationException(
-                        exception = LocationExceptionValue.NETWORK_DISABLED
-                    )
+                    emitException(LocationException.NetworkDisabled)
                 }
             }
 
@@ -66,5 +69,9 @@ class LocationClientImpl(
                 client.removeLocationUpdates(locationCallback)
             }
         }
+    }
+
+    private suspend fun emitException(exception: LocationException) {
+        trackInteractor.emitException(LocationClient.Exception(exception))
     }
 }

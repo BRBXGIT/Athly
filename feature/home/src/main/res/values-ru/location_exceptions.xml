@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="network_exception_message">Требуется интернет для более точной геопозиции</string>
-    <string name="gps_exception_message">Без GPS приложение не сможет строить маршрут и считать дистанцию</string>
+    <string name="turn_on_wifi_recommendation">Мы рекоммендуем включить Wi-Fi для более точной геопозиции</string>
+    <string name="turn_on_gps_recommendation">Мы рекомендуем включить GPS, без него будет очень низкая точность</string>
+    <string name="all_disabled_message">Мы не сможем строить маршрут без GPS или Wi-Fi</string>
 </resources>

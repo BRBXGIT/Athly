@@ -8,7 +8,7 @@ import com.example.domain.track.models.Track
 import com.example.domain.track.models.TrackException
 import com.example.domain.track.models.TrackState
 import com.example.domain.track.repo.TrackRepo
-import com.example.location.common.LocationExceptionValue
+import com.example.location.common.LocationException
 import com.example.location.common.TrackingState
 import com.example.location.location_client.LocationClient
 import com.example.location.track_manager.TrackDataSource
@@ -52,6 +52,10 @@ class TrackRepoImpl(
         sendCommand(TrackService.ACTION_STOP)
     }
 
+    override fun restartLocation() {
+        sendCommand(TrackService.RESTART_LOCATION_CLIENT)
+    }
+
     private fun sendCommand(action: String) {
         val intent = Intent(
             /* packageContext = */ context,
@@ -76,9 +80,10 @@ class TrackRepoImpl(
             TrackingState.STOPPED -> TrackState.STOPPED
         }
 
-    private fun LocationClient.LocationException.toTrackException(): TrackException =
-        when (this.exception) {
-            LocationExceptionValue.NETWORK_DISABLED -> TrackException.Network
-            LocationExceptionValue.GPS_DISABLED -> TrackException.GPS
+    private fun LocationClient.Exception.toTrackException(): TrackException =
+        when (this.value) {
+            LocationException.NetworkDisabled -> TrackException.NetworkDisabled
+            LocationException.GpsDisabled -> TrackException.GpsDisabled
+            LocationException.AllDisabled -> TrackException.AllDisabled
         }
 }

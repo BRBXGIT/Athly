@@ -7,6 +7,7 @@ import android.app.Service
 import android.content.Intent
 import android.location.Location
 import android.os.IBinder
+import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import com.example.common.dispatchers.DispatcherQualifier
 import com.example.common.formatters.formatDistanceKM
@@ -18,10 +19,10 @@ import com.example.location.track_manager.TrackInteractor
 import com.example.track.R
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -38,6 +39,9 @@ class TrackService : Service(), KoinComponent {
 
     private val locationScope: CoroutineScope = CoroutineScope(SupervisorJob() + dispatcherIo)
 
+    private var locationJob: Job? = null
+    private var timerJob: Job? = null
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -45,6 +49,7 @@ class TrackService : Service(), KoinComponent {
             ACTION_START -> startLocationService()
             ACTION_STOP -> stopLocationService()
             ACTION_PAUSE -> pauseLocationService()
+            RESTART_LOCATION_CLIENT -> observeLocation()
         }
         return super.onStartCommand(intent, flags, startId)
     }
@@ -63,11 +68,18 @@ class TrackService : Service(), KoinComponent {
     }
 
     private fun startTimer() {
-        locationScope.launch {
-            while (true) {
+        timerJob?.cancel()
+        timerJob = locationScope.launch {
+            var lastTickTime = SystemClock.elapsedRealtime()
+
+            while (trackDataSource.trackingState.value == TrackingState.TRACKING) {
                 delay(1000L)
-                if (trackDataSource.trackingState.value == TrackingState.TRACKING) {
-                    trackInteractor.addSeconds(1)
+                val currentTime = SystemClock.elapsedRealtime()
+                val timeDelta = currentTime - lastTickTime
+                if (timeDelta >= 1000L) {
+                    val secondsToAdd = (timeDelta / 1000L)
+                    trackInteractor.addSeconds(secondsToAdd)
+                    lastTickTime += (secondsToAdd * 1000L)
                     updateNotification()
                 }
             }
@@ -75,11 +87,10 @@ class TrackService : Service(), KoinComponent {
     }
 
     private fun observeLocation() {
-        locationClient
+        locationJob?.cancel()
+
+        locationJob = locationClient
             .getLocationUpdates(2000L)
-            .catch {
-                trackInteractor.emitException(it as LocationClient.LocationException)
-            }
             .onEach { location ->
                 if (trackDataSource.trackingState.value == TrackingState.TRACKING) {
                     handleLocationUpdate(location)
@@ -89,11 +100,13 @@ class TrackService : Service(), KoinComponent {
     }
 
     private fun handleLocationUpdate(location: Location) {
-        val currentPoints = trackDataSource.pathPoints.value.toMutableList()
+        if (location.accuracy > 20f) return
+
+        val currentPoints = trackDataSource.pathPoints.value
         if (currentPoints.isNotEmpty()) {
             val prevLocation = currentPoints.last()
             val distance = prevLocation.distanceTo(location)
-            if (location.accuracy < 20 && distance > 1.0) {
+            if (distance > 1.0) {
                 trackInteractor.updateDistance(distance)
                 trackInteractor.addPathPoint(location)
             }
@@ -109,6 +122,7 @@ class TrackService : Service(), KoinComponent {
     private fun buildNotification(): Notification {
         val timeFormatted = trackDataSource.timeSeconds.value.formatTimeHMS()
         val distanceKm = trackDataSource.distanceMeters.value.formatDistanceKM()
+        val isPaused = trackDataSource.trackingState.value == TrackingState.PAUSED
 
         val contentText = getString(
             /* resId = */ R.string.tracking_notification_content,
@@ -134,7 +148,7 @@ class TrackService : Service(), KoinComponent {
         return NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)
             .setContentTitle(getString(R.string.tracking_notification_title))
             .setContentText(contentText)
-            .setSmallIcon(android.R.drawable.ic_media_play)
+            .setSmallIcon(if (isPaused) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(pendingIntent)
@@ -142,16 +156,23 @@ class TrackService : Service(), KoinComponent {
     }
 
     private fun pauseLocationService() {
-        if (trackDataSource.trackingState.value == TrackingState.TRACKING) {
+        val currentState = trackDataSource.trackingState.value
+        if (currentState == TrackingState.TRACKING) {
             trackInteractor.updateTrackingState(TrackingState.PAUSED)
-        } else if (trackDataSource.trackingState.value == TrackingState.PAUSED) {
+            locationJob?.cancel()
+            timerJob?.cancel()
+        } else if (currentState == TrackingState.PAUSED) {
             trackInteractor.updateTrackingState(TrackingState.TRACKING)
+            observeLocation()
+            startTimer()
         }
         updateNotification()
     }
 
     private fun stopLocationService() {
         trackInteractor.reset()
+        locationJob?.cancel()
+        timerJob?.cancel()
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
@@ -165,6 +186,7 @@ class TrackService : Service(), KoinComponent {
         const val ACTION_START = "ACTION_START"
         const val ACTION_STOP = "ACTION_STOP"
         const val ACTION_PAUSE = "ACTION_PAUSE"
+        const val RESTART_LOCATION_CLIENT = "RESTART_LOCATION_CLIENT"
         const val NOTIFICATION_CHANNEL_ID = "TRACKING_NOTIFICATION_CHANNEL_ID"
         const val NOTIFICATION_CHANNEL_NAME = "TRACKING_NOTIFICATION_CHANNEL_NAME"
         private const val FOREGROUND_ID = 1

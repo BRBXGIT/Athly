@@ -23,8 +23,8 @@ class TrackInteractorImpl : TrackInteractor, TrackDataSource {
     private val _trackingState = MutableStateFlow(TrackingState.STOPPED)
     override val trackingState = _trackingState.asStateFlow()
 
-    private val _locationExceptions = Channel<LocationClient.LocationException>(Channel.BUFFERED)
-    override val exception = _locationExceptions.receiveAsFlow()
+    private val _Exceptions = Channel<LocationClient.Exception>(Channel.BUFFERED)
+    override val exception = _Exceptions.receiveAsFlow()
 
     override fun addSeconds(seconds: Long) {
         _timeSeconds.value += seconds
@@ -42,8 +42,8 @@ class TrackInteractorImpl : TrackInteractor, TrackDataSource {
         _trackingState.value = state
     }
 
-    override suspend fun emitException(exception: LocationClient.LocationException) {
-        _locationExceptions.send(exception)
+    override suspend fun emitException(exception: LocationClient.Exception) {
+        _Exceptions.send(exception)
     }
 
     override fun reset() {

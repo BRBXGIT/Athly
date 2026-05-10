@@ -12,4 +12,5 @@ interface TrackRepo {
     fun startService()
     fun pauseService()
     fun stopService()
+    fun restartLocation()
 }

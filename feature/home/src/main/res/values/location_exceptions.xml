@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="network_exception_message">An network required for more precise location</string>
-    <string name="gps_exception_message">Without GPS an app can not count distance and create route</string>
+    <string name="turn_on_wifi_recommendation">We recommend to turn on Wi-Fi for best performance</string>
+    <string name="turn_on_gps_recommendation">We recommend to turn on GPS, without it accuracy will be bad</string>
+    <string name="all_disabled_message">We can\'t create route without GPS or Wi-Fi</string>
 </resources>

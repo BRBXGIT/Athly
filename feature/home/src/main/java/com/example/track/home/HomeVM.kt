@@ -29,6 +29,7 @@ class HomeVM(
         when (intent) {
             HomeIntent.ContinueOrPauseTraining -> trackRepo.pauseService()
             HomeIntent.StartTraining -> trackRepo.startService()
+            HomeIntent.RestartLocation -> trackRepo.restartLocation()
             HomeIntent.StopTraining -> stopTraining()
 
             HomeIntent.ToggleLock -> _state.update { it.toggleLock() }
