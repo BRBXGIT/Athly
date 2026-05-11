@@ -14,8 +14,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import com.example.common.ui_helpers.effects.UiEffect
 import com.example.design_system.theme.theme.mColors
-import com.example.onboarding.components.BottomBar
-import com.example.onboarding.components.OnboardingPage
+import com.example.onboarding.ui_components.BottomBar
+import com.example.onboarding.ui_components.OnboardingPage
 import kotlinx.coroutines.launch
 
 @Composable

@@ -1,4 +1,4 @@
-package com.example.onboarding.components
+package com.example.onboarding.ui_components
 
 import android.Manifest
 import android.annotation.SuppressLint
@@ -11,14 +11,20 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -31,9 +37,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
@@ -42,8 +51,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.example.common.ui_helpers.effects.UiEffect
 import com.example.design_system.components.icons.AthlyIcon
+import com.example.design_system.theme.icons.AthlyIcons
+import com.example.design_system.theme.theme.AthlyTheme
 import com.example.design_system.theme.theme.mColors
 import com.example.design_system.theme.theme.mDimens
+import com.example.design_system.theme.theme.mShapes
 import com.example.design_system.theme.theme.mTypography
 import com.example.onboarding.R
 import com.example.onboarding.onboarding.OnboardingIntent
@@ -79,15 +91,8 @@ private fun ButtonsHeaderDesign(
 }
 
 @Composable
-private fun ButtonsBodyDesign(
-    modifier: Modifier = Modifier,
-    @DrawableRes iconRes: Int,
-) {
-    AthlyIcon(
-        icon = iconRes,
-        tint = Color.Unspecified,
-        modifier = modifier,
-    )
+private fun BodyDesign(modifier: Modifier = Modifier) {
+    IconCollage(modifier)
 }
 
 @Composable
@@ -147,12 +152,7 @@ private fun OneButtonDesign(
             descriptionRes = descriptionRes
         )
 
-        ButtonsBodyDesign(
-            iconRes = iconRes,
-            modifier = Modifier
-                .align(Alignment.Center)
-                .size(330.dp)
-        )
+        BodyDesign(Modifier.align(Alignment.Center))
 
         PrimaryButton(
             buttonDisabledTextRes = buttonDisabledTextRes,
@@ -188,12 +188,7 @@ private fun TwoButtonsDesign(
             descriptionRes = descriptionRes
         )
 
-        ButtonsBodyDesign(
-            iconRes = iconRes,
-            modifier = Modifier
-                .align(Alignment.Center)
-                .size(330.dp)
-        )
+        BodyDesign(Modifier.align(Alignment.Center))
 
         Column(
             verticalArrangement = Arrangement.spacedBy(mDimens.spacingMedium),
@@ -242,11 +237,7 @@ private fun NoButtonsDesign(
                 ),
             )
 
-            ButtonsBodyDesign(
-                iconRes = iconRes,
-                modifier = Modifier
-                    .size(330.dp)
-            )
+            BodyDesign()
 
             Text(
                 textAlign = TextAlign.Center,
@@ -423,4 +414,103 @@ fun rememberPermissionState(permission: String?): Boolean {
     }
 
     return isGranted
+}
+
+@Composable
+private fun IconCollage(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier.fillMaxWidth(),
+        contentAlignment = Alignment.Center
+    ) {
+        CollageItem(
+            icon = AthlyIcons.Filled.DoubleCheck,
+            containerColor = mColors.secondaryContainer,
+            iconColor = mColors.onSecondaryContainer,
+            shape = RoundedCornerShape(24.dp),
+            rotation = -15f,
+            modifier = Modifier.offset(x = (-100).dp, y = 40.dp)
+        )
+
+        CollageItem(
+            icon = AthlyIcons.Filled.DoubleCheck,
+            containerColor = mColors.tertiaryContainer,
+            iconColor = mColors.onTertiaryContainer,
+            shape = CircleShape,
+            rotation = 12f,
+            modifier = Modifier.offset(x = (-70).dp, y = (-60).dp)
+        )
+
+        CollageItem(
+            icon = AthlyIcons.Filled.ArrowRight,
+            containerColor = mColors.errorContainer,
+            iconColor = mColors.onErrorContainer,
+            shape = RoundedCornerShape(12.dp),
+            rotation = 25f,
+            modifier = Modifier.offset(x = 90.dp, y = 50.dp)
+        )
+
+        CollageItem(
+            icon = AthlyIcons.Filled.DoubleCheck,
+            containerColor = mColors.surfaceContainerHighest,
+            iconColor = mColors.primary,
+            shape = RoundedCornerShape(topStart = 30.dp, bottomEnd = 30.dp),
+            rotation = -10f,
+            modifier = Modifier.offset(x = 80.dp, y = (-70).dp)
+        )
+
+        CollageItem(
+            icon = AthlyIcons.Filled.ArrowRight,
+            containerColor = mColors.primaryContainer,
+            iconColor = mColors.onPrimaryContainer,
+            shape = mShapes.medium,
+            rotation = -5f,
+            size = 130.dp,
+            iconSize = 70.dp,
+            modifier = Modifier.offset(x = 0.dp, y = 0.dp)
+        )
+    }
+}
+
+@Composable
+private fun CollageItem(
+    icon: Int,
+    containerColor: Color,
+    iconColor: Color,
+    shape: androidx.compose.ui.graphics.Shape,
+    rotation: Float,
+    modifier: Modifier = Modifier,
+    size: Dp = 110.dp,
+    iconSize: Dp = 50.dp
+) {
+    Box(
+        modifier = modifier
+            .graphicsLayer {
+                rotationZ = rotation
+            }
+            .background(
+                color = containerColor,
+                shape = shape
+            )
+            .border(
+                width = 2.dp,
+                color = mColors.outlineVariant.copy(alpha = 0.5f),
+                shape = shape
+            )
+            .size(size),
+        contentAlignment = Alignment.Center
+    ) {
+        AthlyIcon(
+            icon = icon,
+            tint = iconColor,
+            modifier = Modifier.size(iconSize)
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun IconCollagePreview() {
+    AthlyTheme {
+        IconCollage()
+    }
 }

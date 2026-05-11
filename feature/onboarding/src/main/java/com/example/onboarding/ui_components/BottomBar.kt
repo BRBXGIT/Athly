@@ -1,4 +1,4 @@
-package com.example.onboarding.components
+package com.example.onboarding.ui_components
 
 import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Arrangement
