@@ -2,6 +2,7 @@ package com.example.common.ui_helpers.effects
 
 import com.example.common.navigation.NavigationBase
 import android.content.Intent
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 
 /**
@@ -13,8 +14,8 @@ sealed interface UiEffect {
 
     // Snackbars
     data class ShowSnackbarWithAction(
-        val messageRes: Int,
-        val actionLabel: String? = null,
+        @param:StringRes val messageRes: Int,
+        @param:StringRes val actionLabelRes: Int,
         val action: (() -> Unit)? = null,
     ): UiEffect
     data class ShowSimpleSnackbar(val messageRes: Int): UiEffect

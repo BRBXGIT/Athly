@@ -2,7 +2,6 @@ package com.example.location.track_manager
 
 import android.location.Location
 import android.os.SystemClock
-import android.util.Log
 import com.example.location.common.TrackingState
 import com.example.location.location_client.LocationClient
 import kotlinx.coroutines.channels.Channel

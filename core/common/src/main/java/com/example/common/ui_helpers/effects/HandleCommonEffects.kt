@@ -36,7 +36,7 @@ fun HandleCommonEffects(
                     launch {
                         val result = snackbarHostState?.showSnackbar(
                             message = context.getString(effect.messageRes),
-                            actionLabel = effect.actionLabel,
+                            actionLabel = context.getString(effect.actionLabelRes),
                         )
 
                         if (result == SnackbarResult.ActionPerformed) {

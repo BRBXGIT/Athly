@@ -63,7 +63,11 @@ internal fun Onboarding(
                 .background(mColors.background)
                 .padding(innerPadding)
         ) { page ->
-            OnboardingPage(step = state.steps[page], onEffect)
+            OnboardingPage(
+                stepDesign = state.steps[page],
+                onEffect = onEffect,
+                onIntent = onIntent,
+            )
         }
     }
 }

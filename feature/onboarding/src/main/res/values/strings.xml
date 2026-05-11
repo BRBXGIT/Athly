@@ -3,6 +3,8 @@
     <string name="step_of">Step %1$d of %2$d</string>
 
     <string name="permission_granted">Permission Granted</string>
+    <string name="permission_denied">Sorry but without this permission the app can\'t work</string>
+    <string name="skip">Skip</string>
 
     <string name="notifications_title">Notifications</string>
     <string name="notifications_description">Enable notifications to control your training from the lock screen and notification shade.</string>
@@ -12,6 +14,10 @@
     <string name="location_fine_description">Enable fine location to track your activity.</string>
     <string name="location_fine_button">Enable Fine Location</string>
 
+    <string name="battery_optimization_title">Battery Optimization</string>
+    <string name="battery_optimization_description">Some Android devices aggressively kill background apps. Disable battery optimization for Athly to prevent unexpected train interruptions</string>
+    <string name="battery_optimization_button">Disable Optimization</string>
+
     <string name="location_background_title">Background Location</string>
     <string name="location_background_description">Enable background location to track your activity from the lock screen.</string>
     <string name="location_background_button">Enable Background Location</string>
@@ -20,4 +26,5 @@
     <string name="onboarding_finish_description">You are ready to enjoy your training.</string>
 
     <string name="permission_in_settings">This permission must be granted in the app settings.</string>
+    <string name="open_settings">Open</string>
 </resources>
