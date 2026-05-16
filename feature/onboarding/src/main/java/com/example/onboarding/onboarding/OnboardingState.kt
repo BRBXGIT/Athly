@@ -28,20 +28,18 @@ data class OnboardingState(
 sealed interface StepDesign {
     val titleRes: Int
     val descriptionRes: Int
-    val lightIconRes: Int
-    val darkIconRes: Int
-    val style: Style
-
-    enum class Style {
-        OneButton, TwoButtons, NoButtons,
-    }
+    val collageIcons: CollageIcons
 
     data class FineLocation(
         @param:StringRes override val titleRes: Int = R.string.location_fine_title,
         @param:StringRes override val descriptionRes: Int = R.string.location_fine_description,
-        @param:DrawableRes override val lightIconRes: Int = AthlyIcons.Multicolored.FineLocationLight,
-        @param:DrawableRes override val darkIconRes: Int = AthlyIcons.Multicolored.FineLocationDark,
-        override val style: Style = Style.OneButton,
+        override val collageIcons: CollageIcons = CollageIcons(
+            topStartIcon = AthlyIcons.Outlined.Clock,
+            bottomStartIcon = AthlyIcons.Outlined.Stop,
+            centerIcon = AthlyIcons.Outlined.PointOnMap,
+            topEndIcon = AthlyIcons.Outlined.Map,
+            bottomEndIcon = AthlyIcons.Filled.Hand,
+        ),
         val primaryButton: StepButton.Primary = StepButton.Primary(
             textRes = R.string.location_fine_button,
             permission = Manifest.permission.ACCESS_FINE_LOCATION,
@@ -51,9 +49,13 @@ sealed interface StepDesign {
     data class BackgroundLocation(
         @param:StringRes override val titleRes: Int = R.string.location_background_title,
         @param:StringRes override val descriptionRes: Int = R.string.location_background_description,
-        @param:DrawableRes override val lightIconRes: Int = AthlyIcons.Multicolored.BackgroundLocationLight,
-        @param:DrawableRes override val darkIconRes: Int = AthlyIcons.Multicolored.BackgroundLocationDark,
-        override val style: Style = Style.OneButton,
+        override val collageIcons: CollageIcons = CollageIcons(
+            topStartIcon = AthlyIcons.Filled.Star,
+            bottomStartIcon = AthlyIcons.Outlined.Eye,
+            centerIcon = AthlyIcons.Outlined.Gps,
+            topEndIcon = AthlyIcons.Filled.MusicNote,
+            bottomEndIcon = AthlyIcons.Outlined.Pallete,
+        ),
         val primaryButton: StepButton.Primary = StepButton.Primary(
             textRes = R.string.location_background_button,
             permission = Manifest.permission.ACCESS_BACKGROUND_LOCATION,
@@ -64,9 +66,13 @@ sealed interface StepDesign {
     data class Notifications(
         @param:StringRes override val titleRes: Int = R.string.notifications_title,
         @param:StringRes override val descriptionRes: Int = R.string.notifications_description,
-        @param:DrawableRes override val lightIconRes: Int = AthlyIcons.Multicolored.NotificationsLight,
-        @param:DrawableRes override val darkIconRes: Int = AthlyIcons.Multicolored.NotificationsDark,
-        override val style: Style = Style.OneButton,
+        override val collageIcons: CollageIcons = CollageIcons(
+            topStartIcon = AthlyIcons.Filled.Info,
+            bottomStartIcon = AthlyIcons.Outlined.Fire,
+            centerIcon = AthlyIcons.Outlined.PhoneVibration,
+            topEndIcon = AthlyIcons.Filled.HandStars,
+            bottomEndIcon = AthlyIcons.Outlined.Balls,
+        ),
         val primaryButton: StepButton.Primary = StepButton.Primary(
             textRes = R.string.notifications_button,
             permission = Manifest.permission.POST_NOTIFICATIONS,
@@ -76,11 +82,16 @@ sealed interface StepDesign {
     data class BatteryOptimisation(
         @param:StringRes override val titleRes: Int = R.string.battery_optimization_title,
         @param:StringRes override val descriptionRes: Int = R.string.battery_optimization_description,
-        @param:DrawableRes override val lightIconRes: Int = AthlyIcons.Multicolored.FineLocationLight,
-        @param:DrawableRes override val darkIconRes: Int = AthlyIcons.Multicolored.FineLocationDark,
-        override val style: Style = Style.TwoButtons,
+        override val collageIcons: CollageIcons = CollageIcons(
+            topStartIcon = AthlyIcons.Outlined.History,
+            bottomStartIcon = AthlyIcons.Outlined.Gameboy,
+            centerIcon = AthlyIcons.Outlined.Battery,
+            topEndIcon = AthlyIcons.Filled.MagicStick,
+            bottomEndIcon = AthlyIcons.Outlined.Lightbulb,
+        ),
         val primaryButton: StepButton.Primary = StepButton.Primary(
             textRes = R.string.battery_optimization_button,
+            grantedTextRes = R.string.battery_optimization_disabled,
             permission = Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
         ),
         val secondaryButton: StepButton.Secondary = StepButton.Secondary()
@@ -89,9 +100,13 @@ sealed interface StepDesign {
     data class OnboardingFinish(
         @param:StringRes override val titleRes: Int = R.string.onboarding_finish_title,
         @param:StringRes override val descriptionRes: Int = R.string.onboarding_finish_description,
-        @param:DrawableRes override val lightIconRes: Int = AthlyIcons.Multicolored.OnboardingFinishLight,
-        @param:DrawableRes override val darkIconRes: Int = AthlyIcons.Multicolored.OnboardingFinishDark,
-        override val style: Style = Style.NoButtons,
+        override val collageIcons: CollageIcons = CollageIcons(
+            topStartIcon = AthlyIcons.Outlined.Whisk,
+            bottomStartIcon = AthlyIcons.Filled.Flag,
+            centerIcon = AthlyIcons.Outlined.CheckCircle,
+            topEndIcon = AthlyIcons.Filled.Heart,
+            bottomEndIcon = AthlyIcons.Outlined.Cycling,
+        ),
     ) : StepDesign
 }
 
@@ -105,6 +120,14 @@ sealed interface StepButton {
     ) : StepButton
 
     data class Secondary(
-        @param:StringRes override val textRes: Int = R.string.skip
+        @param:StringRes override val textRes: Int = R.string.skip,
     ) : StepButton
 }
+
+data class CollageIcons(
+    @param:DrawableRes val topStartIcon: Int,
+    @param:DrawableRes val bottomStartIcon: Int,
+    @param:DrawableRes val centerIcon: Int,
+    @param:DrawableRes val topEndIcon: Int,
+    @param:DrawableRes val bottomEndIcon: Int,
+)

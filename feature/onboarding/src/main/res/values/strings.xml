@@ -17,6 +17,7 @@
     <string name="battery_optimization_title">Battery Optimization</string>
     <string name="battery_optimization_description">Some Android devices aggressively kill background apps. Disable battery optimization for Athly to prevent unexpected train interruptions</string>
     <string name="battery_optimization_button">Disable Optimization</string>
+    <string name="battery_optimization_disabled">Disabled</string>
 
     <string name="location_background_title">Background Location</string>
     <string name="location_background_description">Enable background location to track your activity from the lock screen.</string>

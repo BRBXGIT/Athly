@@ -17,6 +17,7 @@
     <string name="battery_optimization_title">Оптимизация Батареи</string>
     <string name="battery_optimization_description">Некоторые Андроид девайсы агрессивно убивают фоновые приложения. Выключите оптимизацию батареи для Athly что-бы предотвратить внезапное завершение тренировок.</string>
     <string name="battery_optimization_button">Выключить Оптимизацию</string>
+    <string name="battery_optimization_disabled">Выключено</string>
 
     <string name="location_background_title">Геолокация в фоне</string>
     <string name="location_background_description">Разрешите фоновую геолокацию что-бы отслеживать вашу тренировку с заблокированным экраном.</string>

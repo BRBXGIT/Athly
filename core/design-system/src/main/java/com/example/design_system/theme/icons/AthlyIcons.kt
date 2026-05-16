@@ -3,9 +3,7 @@ package com.example.design_system.theme.icons
 import com.example.design_system.R
 
 object AthlyIcons {
-    object Animated {
-
-    }
+    object Animated
 
     object Outlined {
         val Play = R.drawable.ic_play
@@ -14,28 +12,38 @@ object AthlyIcons {
         val Lock = R.drawable.ic_lock
         val Unlocked = R.drawable.ic_unlocked
         val Run = R.drawable.ic_run
+        val Clock = R.drawable.ic_clock
+        val Map = R.drawable.ic_map
+        val PointOnMap = R.drawable.ic_point_on_map
+        val Pallete = R.drawable.ic_pallete
+        val Eye = R.drawable.ic_eye
+        val Gps = R.drawable.ic_gps
+        val Fire = R.drawable.ic_fire
+        val Balls = R.drawable.ic_balls
+        val PhoneVibration = R.drawable.ic_phone_vibration
+        val History = R.drawable.ic_history
+        val Gameboy = R.drawable.ic_gameboy
+        val Lightbulb = R.drawable.ic_lightbulb
+        val Battery = R.drawable.ic_battery
+        val CheckCircle = R.drawable.ic_check_circle
+        val Whisk = R.drawable.ic_whisk
+        val Cycling = R.drawable.ic_cycling
     }
 
     object Filled {
         val ArrowRight = R.drawable.ic_arrow_right_filled
         val DoubleCheck = R.drawable.ic_double_check_filled
+        val MusicNote = R.drawable.ic_music_note_filled
+        val Star = R.drawable.ic_star_filled
+        val Hand = R.drawable.hand_filled
+        val Info = R.drawable.ic_info_filled
+        val HandStars = R.drawable.ic_hand_stars_filled
+        val MagicStick = R.drawable.ic_magic_stick_filled
+        val Flag = R.drawable.ic_flag_filled
+        val Heart = R.drawable.ic_heart_filled
     }
 
-    object Multicolored {
-        val NotificationsDark = R.drawable.ic_notifications_multicolored_dark
-        val NotificationsLight = R.drawable.ic_notifications_multicolored_light
+    object Multicolored
 
-        val FineLocationDark = R.drawable.ic_fine_location_multicolored_dark
-        val FineLocationLight = R.drawable.ic_fine_location_multicolored_light
-
-        val BackgroundLocationDark = R.drawable.ic_background_location_multicolored_dark
-        val BackgroundLocationLight = R.drawable.ic_background_location_multicolored_light
-
-        val OnboardingFinishDark = R.drawable.ic_onboarding_finish_multicolored_dark
-        val OnboardingFinishLight = R.drawable.ic_onboarding_finish_multicolored_light
-    }
-
-    object Illustrations {
-
-    }
+    object Illustrations
 }

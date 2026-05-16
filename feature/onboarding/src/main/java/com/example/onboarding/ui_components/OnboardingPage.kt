@@ -9,17 +9,14 @@ import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -41,7 +38,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -51,13 +47,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.example.common.ui_helpers.effects.UiEffect
 import com.example.design_system.components.icons.AthlyIcon
-import com.example.design_system.theme.icons.AthlyIcons
-import com.example.design_system.theme.theme.AthlyTheme
 import com.example.design_system.theme.theme.mColors
 import com.example.design_system.theme.theme.mDimens
 import com.example.design_system.theme.theme.mShapes
 import com.example.design_system.theme.theme.mTypography
 import com.example.onboarding.R
+import com.example.onboarding.onboarding.CollageIcons
 import com.example.onboarding.onboarding.OnboardingIntent
 import com.example.onboarding.onboarding.StepDesign
 
@@ -91,8 +86,11 @@ private fun ButtonsHeaderDesign(
 }
 
 @Composable
-private fun BodyDesign(modifier: Modifier = Modifier) {
-    IconCollage(modifier)
+private fun BodyDesign(
+    modifier: Modifier = Modifier,
+    icons: CollageIcons,
+) {
+    IconCollage(modifier, icons)
 }
 
 @Composable
@@ -137,13 +135,13 @@ private fun SecondaryButton(
 @Composable
 private fun OneButtonDesign(
     modifier: Modifier = Modifier,
-    @DrawableRes iconRes: Int,
     @StringRes titleRes: Int,
     @StringRes descriptionRes: Int,
     @StringRes buttonEnabledTextRes: Int,
     @StringRes buttonDisabledTextRes: Int,
     onButtonClick: () -> Unit,
     buttonEnabled: Boolean,
+    icons: CollageIcons,
 ) {
     Box(modifier) {
         ButtonsHeaderDesign(
@@ -152,7 +150,7 @@ private fun OneButtonDesign(
             descriptionRes = descriptionRes
         )
 
-        BodyDesign(Modifier.align(Alignment.Center))
+        BodyDesign(Modifier.align(Alignment.Center), icons)
 
         PrimaryButton(
             buttonDisabledTextRes = buttonDisabledTextRes,
@@ -171,7 +169,6 @@ private fun OneButtonDesign(
 @Composable
 private fun TwoButtonsDesign(
     modifier: Modifier = Modifier,
-    @DrawableRes iconRes: Int,
     @StringRes titleRes: Int,
     @StringRes descriptionRes: Int,
     @StringRes primaryButtonEnabledTextRes: Int,
@@ -180,6 +177,7 @@ private fun TwoButtonsDesign(
     onPrimaryButtonClick: () -> Unit,
     onSecondaryButtonClick: () -> Unit,
     primaryButtonEnabled: Boolean,
+    icons: CollageIcons,
 ) {
     Box(modifier) {
         ButtonsHeaderDesign(
@@ -188,7 +186,7 @@ private fun TwoButtonsDesign(
             descriptionRes = descriptionRes
         )
 
-        BodyDesign(Modifier.align(Alignment.Center))
+        BodyDesign(Modifier.align(Alignment.Center), icons)
 
         Column(
             verticalArrangement = Arrangement.spacedBy(mDimens.spacingMedium),
@@ -219,14 +217,14 @@ private fun TwoButtonsDesign(
 @Composable
 private fun NoButtonsDesign(
     modifier: Modifier = Modifier,
-    @DrawableRes iconRes: Int,
     @StringRes titleRes: Int,
     @StringRes descriptionRes: Int,
+    icons: CollageIcons,
 ) {
     Box(modifier) {
         Column(
             modifier = Modifier.align(Alignment.Center),
-            verticalArrangement = Arrangement.spacedBy(mDimens.spacingLarge),
+            verticalArrangement = Arrangement.spacedBy(100.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
@@ -237,7 +235,7 @@ private fun NoButtonsDesign(
                 ),
             )
 
-            BodyDesign()
+            BodyDesign(icons = icons)
 
             Text(
                 textAlign = TextAlign.Center,
@@ -256,7 +254,6 @@ internal fun OnboardingPage(
     onEffect: (UiEffect) -> Unit,
     onIntent: (OnboardingIntent) -> Unit,
 ) {
-    val iconRes = if (isSystemInDarkTheme()) stepDesign.darkIconRes else stepDesign.lightIconRes
     val requestPermission = rememberPermissionRequester(onEffect)
 
     val currentPermission = when (stepDesign) {
@@ -276,19 +273,18 @@ internal fun OnboardingPage(
         is StepDesign.BackgroundLocation -> {
             OneButtonDesign(
                 modifier = commonModifier,
-                iconRes = iconRes,
                 titleRes = stepDesign.titleRes,
                 descriptionRes = stepDesign.descriptionRes,
                 buttonEnabledTextRes = stepDesign.primaryButton.textRes,
                 buttonDisabledTextRes = stepDesign.primaryButton.grantedTextRes,
                 onButtonClick = { requestPermission(stepDesign.primaryButton.permission) },
                 buttonEnabled = canRequest,
+                icons = stepDesign.collageIcons,
             )
         }
         is StepDesign.BatteryOptimisation -> {
             TwoButtonsDesign(
                 modifier = commonModifier,
-                iconRes = iconRes,
                 titleRes = stepDesign.titleRes,
                 descriptionRes = stepDesign.descriptionRes,
                 primaryButtonEnabledTextRes = stepDesign.primaryButton.textRes,
@@ -297,38 +293,39 @@ internal fun OnboardingPage(
                 onSecondaryButtonClick = { onIntent(OnboardingIntent.ChangeToNextPage) },
                 onPrimaryButtonClick = { requestPermission(stepDesign.primaryButton.permission) },
                 primaryButtonEnabled = canRequest,
+                icons = stepDesign.collageIcons,
             )
         }
         is StepDesign.FineLocation -> {
             OneButtonDesign(
                 modifier = commonModifier,
-                iconRes = iconRes,
                 titleRes = stepDesign.titleRes,
                 descriptionRes = stepDesign.descriptionRes,
                 buttonEnabledTextRes = stepDesign.primaryButton.textRes,
                 buttonDisabledTextRes = stepDesign.primaryButton.grantedTextRes,
                 onButtonClick = { requestPermission(stepDesign.primaryButton.permission) },
                 buttonEnabled = canRequest,
+                icons = stepDesign.collageIcons,
             )
         }
         is StepDesign.Notifications -> {
             OneButtonDesign(
                 modifier = commonModifier,
-                iconRes = iconRes,
                 titleRes = stepDesign.titleRes,
                 descriptionRes = stepDesign.descriptionRes,
                 buttonEnabledTextRes = stepDesign.primaryButton.textRes,
                 buttonDisabledTextRes = stepDesign.primaryButton.grantedTextRes,
                 onButtonClick = { requestPermission(stepDesign.primaryButton.permission) },
                 buttonEnabled = canRequest,
+                icons = stepDesign.collageIcons,
             )
         }
         is StepDesign.OnboardingFinish -> {
             NoButtonsDesign(
                 modifier = commonModifier,
-                iconRes = iconRes,
                 titleRes = stepDesign.titleRes,
                 descriptionRes = stepDesign.descriptionRes,
+                icons = stepDesign.collageIcons,
             )
         }
     }
@@ -366,7 +363,7 @@ fun rememberPermissionRequester(
                 UiEffect.ShowSnackbarWithAction(
                     messageRes =  R.string.permission_in_settings,
                     actionLabelRes = R.string.open_settings,
-                    action = action
+                    action = action,
                 )
             )
         }
@@ -417,13 +414,16 @@ fun rememberPermissionState(permission: String?): Boolean {
 }
 
 @Composable
-private fun IconCollage(modifier: Modifier = Modifier) {
+private fun IconCollage(
+    modifier: Modifier = Modifier,
+    icons: CollageIcons,
+) {
     Box(
         modifier = modifier.fillMaxWidth(),
         contentAlignment = Alignment.Center
     ) {
         CollageItem(
-            icon = AthlyIcons.Filled.DoubleCheck,
+            icon = icons.topStartIcon,
             containerColor = mColors.secondaryContainer,
             iconColor = mColors.onSecondaryContainer,
             shape = RoundedCornerShape(24.dp),
@@ -432,7 +432,7 @@ private fun IconCollage(modifier: Modifier = Modifier) {
         )
 
         CollageItem(
-            icon = AthlyIcons.Filled.DoubleCheck,
+            icon = icons.bottomStartIcon,
             containerColor = mColors.tertiaryContainer,
             iconColor = mColors.onTertiaryContainer,
             shape = CircleShape,
@@ -441,7 +441,7 @@ private fun IconCollage(modifier: Modifier = Modifier) {
         )
 
         CollageItem(
-            icon = AthlyIcons.Filled.ArrowRight,
+            icon = icons.bottomEndIcon,
             containerColor = mColors.errorContainer,
             iconColor = mColors.onErrorContainer,
             shape = RoundedCornerShape(12.dp),
@@ -450,7 +450,7 @@ private fun IconCollage(modifier: Modifier = Modifier) {
         )
 
         CollageItem(
-            icon = AthlyIcons.Filled.DoubleCheck,
+            icon = icons.topEndIcon,
             containerColor = mColors.surfaceContainerHighest,
             iconColor = mColors.primary,
             shape = RoundedCornerShape(topStart = 30.dp, bottomEnd = 30.dp),
@@ -459,12 +459,12 @@ private fun IconCollage(modifier: Modifier = Modifier) {
         )
 
         CollageItem(
-            icon = AthlyIcons.Filled.ArrowRight,
+            icon = icons.centerIcon,
             containerColor = mColors.primaryContainer,
             iconColor = mColors.onPrimaryContainer,
             shape = mShapes.medium,
             rotation = -5f,
-            size = 130.dp,
+            size = 120.dp,
             iconSize = 70.dp,
             modifier = Modifier.offset(x = 0.dp, y = 0.dp)
         )
@@ -479,8 +479,8 @@ private fun CollageItem(
     shape: androidx.compose.ui.graphics.Shape,
     rotation: Float,
     modifier: Modifier = Modifier,
-    size: Dp = 110.dp,
-    iconSize: Dp = 50.dp
+    size: Dp = 100.dp,
+    iconSize: Dp = 45.dp
 ) {
     Box(
         modifier = modifier
@@ -504,13 +504,5 @@ private fun CollageItem(
             tint = iconColor,
             modifier = Modifier.size(iconSize)
         )
-    }
-}
-
-@Preview
-@Composable
-private fun IconCollagePreview() {
-    AthlyTheme {
-        IconCollage()
     }
 }
