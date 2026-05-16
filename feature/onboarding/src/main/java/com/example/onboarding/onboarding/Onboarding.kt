@@ -2,6 +2,7 @@ package com.example.onboarding.onboarding
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -12,8 +13,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.example.common.ui_helpers.effects.UiEffect
 import com.example.design_system.theme.theme.mColors
+import com.example.design_system.theme.theme.mDimens
 import com.example.onboarding.ui_components.BottomBar
 import com.example.onboarding.ui_components.OnboardingPage
 import kotlinx.coroutines.launch
@@ -50,6 +53,7 @@ internal fun Onboarding(
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
             BottomBar(
+                modifier = Modifier.height(100.dp),
                 currentIndex = state.currentIndex,
                 totalSteps = state.steps.size,
                 onIntent = onIntent
@@ -67,6 +71,9 @@ internal fun Onboarding(
                 stepDesign = state.steps[page],
                 onEffect = onEffect,
                 onIntent = onIntent,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(mDimens.paddingLarge),
             )
         }
     }

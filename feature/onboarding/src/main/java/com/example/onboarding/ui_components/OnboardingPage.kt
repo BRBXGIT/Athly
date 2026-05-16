@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -34,10 +35,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -45,6 +48,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.common.ui_helpers.effects.UiEffect
 import com.example.design_system.components.icons.AthlyIcon
 import com.example.design_system.theme.theme.mColors
@@ -57,20 +61,229 @@ import com.example.onboarding.onboarding.OnboardingIntent
 import com.example.onboarding.onboarding.StepDesign
 
 @Composable
-private fun ButtonsHeaderDesign(
+internal fun OnboardingPage(
+    modifier: Modifier = Modifier,
+    stepDesign: StepDesign,
+    onEffect: (UiEffect) -> Unit,
+    onIntent: (OnboardingIntent) -> Unit,
+) {
+    val requestPermission = rememberPermissionRequester(onEffect)
+
+    val currentPermission = when (stepDesign) {
+        is StepDesign.BackgroundLocation -> stepDesign.primaryButton.permission
+        is StepDesign.BatteryOptimisation -> stepDesign.primaryButton.permission
+        is StepDesign.FineLocation -> stepDesign.primaryButton.permission
+        is StepDesign.Notifications -> stepDesign.primaryButton.permission
+        is StepDesign.OnboardingFinish -> null
+    }
+    val isGranted = rememberPermissionState(currentPermission)
+    val canRequest = !isGranted
+
+    when (stepDesign) {
+        is StepDesign.BackgroundLocation -> {
+            OneButtonPage(
+                modifier = modifier,
+                titleRes = stepDesign.titleRes,
+                descriptionRes = stepDesign.descriptionRes,
+                buttonEnabledTextRes = stepDesign.primaryButton.textRes,
+                buttonDisabledTextRes = stepDesign.primaryButton.grantedTextRes,
+                onButtonClick = { requestPermission(stepDesign.primaryButton.permission) },
+                buttonEnabled = canRequest,
+                icons = stepDesign.collageIcons,
+            )
+        }
+        is StepDesign.BatteryOptimisation -> {
+            TwoButtonsPage(
+                modifier = modifier,
+                titleRes = stepDesign.titleRes,
+                descriptionRes = stepDesign.descriptionRes,
+                primaryButtonEnabledTextRes = stepDesign.primaryButton.textRes,
+                primaryButtonDisabledTextRes = stepDesign.primaryButton.grantedTextRes,
+                secondaryButtonTextRes = stepDesign.secondaryButton.textRes,
+                onSecondaryButtonClick = { onIntent(OnboardingIntent.ChangeToNextPage) },
+                onPrimaryButtonClick = { requestPermission(stepDesign.primaryButton.permission) },
+                primaryButtonEnabled = canRequest,
+                icons = stepDesign.collageIcons,
+            )
+        }
+        is StepDesign.FineLocation -> {
+            OneButtonPage(
+                modifier = modifier,
+                titleRes = stepDesign.titleRes,
+                descriptionRes = stepDesign.descriptionRes,
+                buttonEnabledTextRes = stepDesign.primaryButton.textRes,
+                buttonDisabledTextRes = stepDesign.primaryButton.grantedTextRes,
+                onButtonClick = { requestPermission(stepDesign.primaryButton.permission) },
+                buttonEnabled = canRequest,
+                icons = stepDesign.collageIcons,
+            )
+        }
+        is StepDesign.Notifications -> {
+            OneButtonPage(
+                modifier = modifier,
+                titleRes = stepDesign.titleRes,
+                descriptionRes = stepDesign.descriptionRes,
+                buttonEnabledTextRes = stepDesign.primaryButton.textRes,
+                buttonDisabledTextRes = stepDesign.primaryButton.grantedTextRes,
+                onButtonClick = { requestPermission(stepDesign.primaryButton.permission) },
+                buttonEnabled = canRequest,
+                icons = stepDesign.collageIcons,
+            )
+        }
+        is StepDesign.OnboardingFinish -> {
+            NoButtonsPage(
+                modifier = modifier,
+                titleRes = stepDesign.titleRes,
+                descriptionRes = stepDesign.descriptionRes,
+                icons = stepDesign.collageIcons,
+            )
+        }
+    }
+}
+
+@Composable
+private fun NoButtonsPage(
+    modifier: Modifier = Modifier,
+    @StringRes titleRes: Int,
+    @StringRes descriptionRes: Int,
+    icons: CollageIcons,
+) {
+    Box(modifier) {
+        Column(
+            modifier = Modifier.align(Alignment.Center),
+            verticalArrangement = Arrangement.spacedBy(mDimens.spacingMedium),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                textAlign = TextAlign.Center,
+                text = stringResource(titleRes),
+                style = mTypography.displayMedium.copy(
+                    fontSize = 32.sp
+                ),
+            )
+
+            Body(
+                icons = icons,
+            )
+
+            Text(
+                textAlign = TextAlign.Center,
+                text = stringResource(descriptionRes),
+                style = mTypography.bodyLarge.copy(
+                    color = mColors.onSurfaceVariant
+                ),
+            )
+        }
+    }
+}
+
+@Composable
+private fun OneButtonPage(
+    modifier: Modifier = Modifier,
+    @StringRes titleRes: Int,
+    @StringRes descriptionRes: Int,
+    @StringRes buttonEnabledTextRes: Int,
+    @StringRes buttonDisabledTextRes: Int,
+    onButtonClick: () -> Unit,
+    buttonEnabled: Boolean,
+    icons: CollageIcons,
+) {
+    Box(modifier) {
+        Header(
+            titleRes = titleRes,
+            descriptionRes = descriptionRes,
+            modifier = Modifier.align(Alignment.TopCenter)
+        )
+
+        Body(
+            icons = icons,
+            modifier = Modifier
+                .align(Alignment.Center)
+                .padding(top = mDimens.paddingExtraLarge)
+        )
+
+        PrimaryButton(
+            buttonDisabledTextRes = buttonDisabledTextRes,
+            buttonEnabledTextRes = buttonEnabledTextRes,
+            enabled = buttonEnabled,
+            onButtonClick = onButtonClick,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .padding(horizontal = mDimens.paddingMedium)
+        )
+    }
+}
+
+
+@Composable
+private fun TwoButtonsPage(
+    modifier: Modifier = Modifier,
+    @StringRes titleRes: Int,
+    @StringRes descriptionRes: Int,
+    @StringRes primaryButtonEnabledTextRes: Int,
+    @StringRes primaryButtonDisabledTextRes: Int,
+    @StringRes secondaryButtonTextRes: Int,
+    onPrimaryButtonClick: () -> Unit,
+    onSecondaryButtonClick: () -> Unit,
+    primaryButtonEnabled: Boolean,
+    icons: CollageIcons,
+) {
+    Box(modifier) {
+        Header(
+            titleRes = titleRes,
+            descriptionRes = descriptionRes,
+            modifier = Modifier.align(Alignment.TopCenter)
+        )
+
+        Body(
+            icons = icons,
+            modifier = Modifier
+                .align(Alignment.Center)
+                .padding(top = mDimens.paddingExtraLarge)
+        )
+
+        Column(
+            verticalArrangement = Arrangement.spacedBy(mDimens.spacingMedium),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.align(Alignment.BottomCenter)
+        ) {
+            SecondaryButton(
+                onButtonClick = onSecondaryButtonClick,
+                buttonText = secondaryButtonTextRes,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = mDimens.paddingMedium)
+            )
+
+            PrimaryButton(
+                buttonDisabledTextRes = primaryButtonDisabledTextRes,
+                buttonEnabledTextRes = primaryButtonEnabledTextRes,
+                enabled = primaryButtonEnabled,
+                onButtonClick = onPrimaryButtonClick,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = mDimens.paddingMedium)
+            )
+        }
+    }
+}
+
+@Composable
+private fun Header(
     modifier: Modifier = Modifier,
     @StringRes titleRes: Int,
     @StringRes descriptionRes: Int,
 ) {
     Column(
-        verticalArrangement = Arrangement.spacedBy(mDimens.spacingMedium),
+        verticalArrangement = Arrangement.spacedBy(mDimens.spacingSmall),
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier,
     ) {
         Text(
             textAlign = TextAlign.Center,
             text = stringResource(titleRes),
-            style = mTypography.displayMedium.copy(
+            style = mTypography.bodyLarge.copy(
                 fontSize = 32.sp
             ),
         )
@@ -78,19 +291,116 @@ private fun ButtonsHeaderDesign(
         Text(
             textAlign = TextAlign.Center,
             text = stringResource(descriptionRes),
-            style = mTypography.bodyLarge.copy(
-                color = mColors.onSurfaceVariant
-            ),
+            style = mTypography.bodyLarge,
         )
     }
 }
 
 @Composable
-private fun BodyDesign(
+private fun Body(
+    modifier: Modifier = Modifier,
+    icons: CollageIcons
+) {
+    IconCollage(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(250.dp),
+        icons = icons,
+    )
+}
+
+@Composable
+private fun IconCollage(
     modifier: Modifier = Modifier,
     icons: CollageIcons,
 ) {
-    IconCollage(modifier, icons)
+    Box(
+        modifier = modifier,
+        contentAlignment = Alignment.Center
+    ) {
+        CollageItem(
+            icon = icons.topStartIcon,
+            containerColor = mColors.secondaryContainer,
+            iconColor = mColors.onSecondaryContainer,
+            shape = RoundedCornerShape(24.dp),
+            rotation = -15f,
+            modifier = Modifier.offset(x = (-85).dp, y = 30.dp)
+        )
+
+        CollageItem(
+            icon = icons.bottomStartIcon,
+            containerColor = mColors.tertiaryContainer,
+            iconColor = mColors.onTertiaryContainer,
+            shape = CircleShape,
+            rotation = 12f,
+            modifier = Modifier.offset(x = (-60).dp, y = (-50).dp)
+        )
+
+        CollageItem(
+            icon = icons.bottomEndIcon,
+            containerColor = mColors.surfaceContainer,
+            iconColor = mColors.onErrorContainer,
+            shape = RoundedCornerShape(12.dp),
+            rotation = 25f,
+            modifier = Modifier.offset(x = 80.dp, y = 40.dp)
+        )
+
+        CollageItem(
+            icon = icons.topEndIcon,
+            containerColor = mColors.surfaceContainerHighest,
+            iconColor = mColors.primary,
+            shape = RoundedCornerShape(topStart = 30.dp, bottomEnd = 30.dp),
+            rotation = -10f,
+            modifier = Modifier.offset(x = 70.dp, y = (-70).dp)
+        )
+
+        CollageItem(
+            icon = icons.centerIcon,
+            containerColor = mColors.primaryContainer,
+            iconColor = mColors.onPrimaryContainer,
+            shape = mShapes.medium,
+            rotation = -5f,
+            size = 90.dp,
+            iconSize = 50.dp,
+            modifier = Modifier.offset(x = 0.dp, y = 0.dp)
+        )
+    }
+}
+
+@Composable
+private fun CollageItem(
+    icon: Int,
+    containerColor: Color,
+    iconColor: Color,
+    shape: Shape,
+    rotation: Float,
+    modifier: Modifier = Modifier,
+    size: Dp = 70.dp,
+    iconSize: Dp = 40.dp
+) {
+    Box(
+        modifier = modifier
+            .graphicsLayer {
+                rotationZ = rotation
+            }
+            .background(
+                color = containerColor,
+                shape = shape
+            )
+            .border(
+                width = 2.dp,
+                color = mColors.outlineVariant.copy(alpha = 0.5f),
+                shape = shape
+            )
+            .size(size),
+        contentAlignment = Alignment.Center
+    ) {
+        AthlyIcon(
+            icon = icon,
+            tint = iconColor,
+            modifier = Modifier.size(iconSize)
+        )
+    }
 }
 
 @Composable
@@ -129,205 +439,6 @@ private fun SecondaryButton(
             text = stringResource(buttonText),
             style = mTypography.titleMedium
         )
-    }
-}
-
-@Composable
-private fun OneButtonDesign(
-    modifier: Modifier = Modifier,
-    @StringRes titleRes: Int,
-    @StringRes descriptionRes: Int,
-    @StringRes buttonEnabledTextRes: Int,
-    @StringRes buttonDisabledTextRes: Int,
-    onButtonClick: () -> Unit,
-    buttonEnabled: Boolean,
-    icons: CollageIcons,
-) {
-    Box(modifier) {
-        ButtonsHeaderDesign(
-            modifier = Modifier.align(Alignment.TopCenter),
-            titleRes = titleRes,
-            descriptionRes = descriptionRes
-        )
-
-        BodyDesign(Modifier.align(Alignment.Center), icons)
-
-        PrimaryButton(
-            buttonDisabledTextRes = buttonDisabledTextRes,
-            buttonEnabledTextRes = buttonEnabledTextRes,
-            enabled = buttonEnabled,
-            onButtonClick = onButtonClick,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .padding(horizontal = mDimens.paddingMedium)
-        )
-    }
-}
-
-
-@Composable
-private fun TwoButtonsDesign(
-    modifier: Modifier = Modifier,
-    @StringRes titleRes: Int,
-    @StringRes descriptionRes: Int,
-    @StringRes primaryButtonEnabledTextRes: Int,
-    @StringRes primaryButtonDisabledTextRes: Int,
-    @StringRes secondaryButtonTextRes: Int,
-    onPrimaryButtonClick: () -> Unit,
-    onSecondaryButtonClick: () -> Unit,
-    primaryButtonEnabled: Boolean,
-    icons: CollageIcons,
-) {
-    Box(modifier) {
-        ButtonsHeaderDesign(
-            modifier = Modifier.align(Alignment.TopCenter),
-            titleRes = titleRes,
-            descriptionRes = descriptionRes
-        )
-
-        BodyDesign(Modifier.align(Alignment.Center), icons)
-
-        Column(
-            verticalArrangement = Arrangement.spacedBy(mDimens.spacingMedium),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.align(Alignment.BottomCenter)
-        ) {
-            SecondaryButton(
-                onButtonClick = onSecondaryButtonClick,
-                buttonText = secondaryButtonTextRes,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = mDimens.paddingMedium)
-            )
-
-            PrimaryButton(
-                buttonDisabledTextRes = primaryButtonDisabledTextRes,
-                buttonEnabledTextRes = primaryButtonEnabledTextRes,
-                enabled = primaryButtonEnabled,
-                onButtonClick = onPrimaryButtonClick,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = mDimens.paddingMedium)
-            )
-        }
-    }
-}
-
-@Composable
-private fun NoButtonsDesign(
-    modifier: Modifier = Modifier,
-    @StringRes titleRes: Int,
-    @StringRes descriptionRes: Int,
-    icons: CollageIcons,
-) {
-    Box(modifier) {
-        Column(
-            modifier = Modifier.align(Alignment.Center),
-            verticalArrangement = Arrangement.spacedBy(100.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                textAlign = TextAlign.Center,
-                text = stringResource(titleRes),
-                style = mTypography.displayMedium.copy(
-                    fontSize = 32.sp
-                ),
-            )
-
-            BodyDesign(icons = icons)
-
-            Text(
-                textAlign = TextAlign.Center,
-                text = stringResource(descriptionRes),
-                style = mTypography.bodyLarge.copy(
-                    color = mColors.onSurfaceVariant
-                ),
-            )
-        }
-    }
-}
-
-@Composable
-internal fun OnboardingPage(
-    stepDesign: StepDesign,
-    onEffect: (UiEffect) -> Unit,
-    onIntent: (OnboardingIntent) -> Unit,
-) {
-    val requestPermission = rememberPermissionRequester(onEffect)
-
-    val currentPermission = when (stepDesign) {
-        is StepDesign.BackgroundLocation -> stepDesign.primaryButton.permission
-        is StepDesign.BatteryOptimisation -> stepDesign.primaryButton.permission
-        is StepDesign.FineLocation -> stepDesign.primaryButton.permission
-        is StepDesign.Notifications -> stepDesign.primaryButton.permission
-        is StepDesign.OnboardingFinish -> null
-    }
-    val isGranted = rememberPermissionState(currentPermission)
-    val canRequest = !isGranted
-
-    val commonModifier = Modifier
-        .fillMaxSize()
-        .padding(mDimens.paddingExtraLarge)
-    when (stepDesign) {
-        is StepDesign.BackgroundLocation -> {
-            OneButtonDesign(
-                modifier = commonModifier,
-                titleRes = stepDesign.titleRes,
-                descriptionRes = stepDesign.descriptionRes,
-                buttonEnabledTextRes = stepDesign.primaryButton.textRes,
-                buttonDisabledTextRes = stepDesign.primaryButton.grantedTextRes,
-                onButtonClick = { requestPermission(stepDesign.primaryButton.permission) },
-                buttonEnabled = canRequest,
-                icons = stepDesign.collageIcons,
-            )
-        }
-        is StepDesign.BatteryOptimisation -> {
-            TwoButtonsDesign(
-                modifier = commonModifier,
-                titleRes = stepDesign.titleRes,
-                descriptionRes = stepDesign.descriptionRes,
-                primaryButtonEnabledTextRes = stepDesign.primaryButton.textRes,
-                primaryButtonDisabledTextRes = stepDesign.primaryButton.grantedTextRes,
-                secondaryButtonTextRes = stepDesign.secondaryButton.textRes,
-                onSecondaryButtonClick = { onIntent(OnboardingIntent.ChangeToNextPage) },
-                onPrimaryButtonClick = { requestPermission(stepDesign.primaryButton.permission) },
-                primaryButtonEnabled = canRequest,
-                icons = stepDesign.collageIcons,
-            )
-        }
-        is StepDesign.FineLocation -> {
-            OneButtonDesign(
-                modifier = commonModifier,
-                titleRes = stepDesign.titleRes,
-                descriptionRes = stepDesign.descriptionRes,
-                buttonEnabledTextRes = stepDesign.primaryButton.textRes,
-                buttonDisabledTextRes = stepDesign.primaryButton.grantedTextRes,
-                onButtonClick = { requestPermission(stepDesign.primaryButton.permission) },
-                buttonEnabled = canRequest,
-                icons = stepDesign.collageIcons,
-            )
-        }
-        is StepDesign.Notifications -> {
-            OneButtonDesign(
-                modifier = commonModifier,
-                titleRes = stepDesign.titleRes,
-                descriptionRes = stepDesign.descriptionRes,
-                buttonEnabledTextRes = stepDesign.primaryButton.textRes,
-                buttonDisabledTextRes = stepDesign.primaryButton.grantedTextRes,
-                onButtonClick = { requestPermission(stepDesign.primaryButton.permission) },
-                buttonEnabled = canRequest,
-                icons = stepDesign.collageIcons,
-            )
-        }
-        is StepDesign.OnboardingFinish -> {
-            NoButtonsDesign(
-                modifier = commonModifier,
-                titleRes = stepDesign.titleRes,
-                descriptionRes = stepDesign.descriptionRes,
-                icons = stepDesign.collageIcons,
-            )
-        }
     }
 }
 
@@ -392,7 +503,7 @@ fun rememberPermissionRequester(
 @Composable
 fun rememberPermissionState(permission: String?): Boolean {
     val context = LocalContext.current
-    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    val lifecycleOwner = LocalLifecycleOwner.current
 
     var isGranted by remember(permission) {
         mutableStateOf(permission?.let { isPermissionGranted(context, it) } ?: true)
@@ -413,96 +524,45 @@ fun rememberPermissionState(permission: String?): Boolean {
     return isGranted
 }
 
+@Preview(showBackground = true)
 @Composable
-private fun IconCollage(
-    modifier: Modifier = Modifier,
-    icons: CollageIcons,
-) {
-    Box(
-        modifier = modifier.fillMaxWidth(),
-        contentAlignment = Alignment.Center
-    ) {
-        CollageItem(
-            icon = icons.topStartIcon,
-            containerColor = mColors.secondaryContainer,
-            iconColor = mColors.onSecondaryContainer,
-            shape = RoundedCornerShape(24.dp),
-            rotation = -15f,
-            modifier = Modifier.offset(x = (-100).dp, y = 40.dp)
-        )
-
-        CollageItem(
-            icon = icons.bottomStartIcon,
-            containerColor = mColors.tertiaryContainer,
-            iconColor = mColors.onTertiaryContainer,
-            shape = CircleShape,
-            rotation = 12f,
-            modifier = Modifier.offset(x = (-70).dp, y = (-60).dp)
-        )
-
-        CollageItem(
-            icon = icons.bottomEndIcon,
-            containerColor = mColors.errorContainer,
-            iconColor = mColors.onErrorContainer,
-            shape = RoundedCornerShape(12.dp),
-            rotation = 25f,
-            modifier = Modifier.offset(x = 90.dp, y = 50.dp)
-        )
-
-        CollageItem(
-            icon = icons.topEndIcon,
-            containerColor = mColors.surfaceContainerHighest,
-            iconColor = mColors.primary,
-            shape = RoundedCornerShape(topStart = 30.dp, bottomEnd = 30.dp),
-            rotation = -10f,
-            modifier = Modifier.offset(x = 80.dp, y = (-70).dp)
-        )
-
-        CollageItem(
-            icon = icons.centerIcon,
-            containerColor = mColors.primaryContainer,
-            iconColor = mColors.onPrimaryContainer,
-            shape = mShapes.medium,
-            rotation = -5f,
-            size = 120.dp,
-            iconSize = 70.dp,
-            modifier = Modifier.offset(x = 0.dp, y = 0.dp)
-        )
-    }
+private fun NoButtonsPagePreview() {
+    NoButtonsPage(
+        modifier = Modifier.fillMaxSize(),
+        titleRes = StepDesign.OnboardingFinish().titleRes,
+        descriptionRes = StepDesign.OnboardingFinish().descriptionRes,
+        icons = StepDesign.OnboardingFinish().collageIcons,
+    )
 }
 
+@Preview(showBackground = true)
 @Composable
-private fun CollageItem(
-    icon: Int,
-    containerColor: Color,
-    iconColor: Color,
-    shape: androidx.compose.ui.graphics.Shape,
-    rotation: Float,
-    modifier: Modifier = Modifier,
-    size: Dp = 100.dp,
-    iconSize: Dp = 45.dp
-) {
-    Box(
-        modifier = modifier
-            .graphicsLayer {
-                rotationZ = rotation
-            }
-            .background(
-                color = containerColor,
-                shape = shape
-            )
-            .border(
-                width = 2.dp,
-                color = mColors.outlineVariant.copy(alpha = 0.5f),
-                shape = shape
-            )
-            .size(size),
-        contentAlignment = Alignment.Center
-    ) {
-        AthlyIcon(
-            icon = icon,
-            tint = iconColor,
-            modifier = Modifier.size(iconSize)
-        )
-    }
+private fun OneButtonPagePreview() {
+    OneButtonPage(
+        modifier = Modifier.fillMaxSize(),
+        titleRes = StepDesign.FineLocation().titleRes,
+        descriptionRes = StepDesign.FineLocation().descriptionRes,
+        buttonEnabledTextRes = StepDesign.FineLocation().primaryButton.textRes,
+        buttonDisabledTextRes = StepDesign.FineLocation().primaryButton.grantedTextRes,
+        onButtonClick = {},
+        buttonEnabled = true,
+        icons = StepDesign.FineLocation().collageIcons,
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun TwoButtonsPagePreview() {
+    TwoButtonsPage(
+        modifier = Modifier.fillMaxSize(),
+        titleRes = StepDesign.BatteryOptimisation().titleRes,
+        descriptionRes = StepDesign.BatteryOptimisation().descriptionRes,
+        primaryButtonEnabledTextRes = StepDesign.BatteryOptimisation().primaryButton.textRes,
+        primaryButtonDisabledTextRes = StepDesign.BatteryOptimisation().primaryButton.grantedTextRes,
+        secondaryButtonTextRes = StepDesign.BatteryOptimisation().secondaryButton.textRes,
+        onSecondaryButtonClick = {},
+        onPrimaryButtonClick = {},
+        primaryButtonEnabled = true,
+        icons = StepDesign.BatteryOptimisation().collageIcons,
+    )
 }

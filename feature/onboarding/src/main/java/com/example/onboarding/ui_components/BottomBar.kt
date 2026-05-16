@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -16,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.example.design_system.components.icons.AthlyIcon
 import com.example.design_system.containers.RollingContent
 import com.example.design_system.theme.icons.AthlyIcons
@@ -29,22 +32,23 @@ import com.example.onboarding.onboarding.OnboardingIntent
 
 @Composable
 fun BottomBar(
+    modifier: Modifier = Modifier,
     currentIndex: Int,
     totalSteps: Int,
     onIntent: (OnboardingIntent) -> Unit
 ) {
-    BottomAppBar {
+    BottomAppBar(modifier) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
             modifier = Modifier
                 .fillMaxSize()
-                .padding(mDimens.paddingMedium)
+                .padding(mDimens.paddingMedium),
         ) {
             RollingContent(targetState = currentIndex) { animatedIndex ->
                 Text(
                     text = stringResource(R.string.step_of, animatedIndex + 1, totalSteps),
-                    style = mTypography.titleMedium
+                    style = mTypography.titleMedium,
                 )
             }
 
@@ -57,7 +61,7 @@ fun BottomBar(
                         onIntent(OnboardingIntent.ChangeToNextPage)
                     }
                 },
-                finish = finish
+                finish = finish,
             )
         }
     }
@@ -70,7 +74,7 @@ private fun NextOrFinishButton(
 ) {
     Button(
         modifier = Modifier.fillMaxHeight(),
-        shape = mShapes.small,
+        shape = mShapes.large,
         onClick = onClick,
         colors = ButtonDefaults.buttonColors(
             containerColor = mColors.secondary,
@@ -82,7 +86,7 @@ private fun NextOrFinishButton(
         ) { finish ->
             AthlyIcon(
                 icon = if (finish) AthlyIcons.Filled.DoubleCheck else AthlyIcons.Filled.ArrowRight,
-                modifier = Modifier
+                modifier = Modifier.size(24.dp),
             )
         }
     }
@@ -96,9 +100,10 @@ private fun BottomBarPreview() {
         Scaffold(
             bottomBar = {
                 BottomBar(
+                    modifier = Modifier.height(100.dp),
                     currentIndex = 1,
                     totalSteps = 5,
-                    onIntent = {}
+                    onIntent = {},
                 )
             },
             modifier = Modifier.fillMaxSize()
