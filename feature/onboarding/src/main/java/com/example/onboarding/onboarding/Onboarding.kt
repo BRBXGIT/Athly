@@ -68,7 +68,7 @@ internal fun Onboarding(
                 .padding(innerPadding)
         ) { page ->
             OnboardingPage(
-                stepDesign = state.steps[page],
+                stepContent = state.steps[page],
                 onEffect = onEffect,
                 onIntent = onIntent,
                 modifier = Modifier

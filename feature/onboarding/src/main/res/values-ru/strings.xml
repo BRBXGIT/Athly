@@ -6,6 +6,9 @@
     <string name="permission_denied">Извините но без этого разрешения приложение не сможет работать</string>
     <string name="skip">Пропустить</string>
 
+    <string name="start_title">Приветствуем</string>
+    <string name="start_description">Перед использованием приложения нам нужно получить несколько разрешений от вас.</string>
+
     <string name="notifications_title">Уведомления</string>
     <string name="notifications_description">Разрешите уведомления что-бы контролировать тренировку с выключенным экраном и из шторки уведомлений.</string>
     <string name="notifications_button">Разрешить</string>
@@ -14,8 +17,8 @@
     <string name="location_fine_description">Разрешите приложению использовать точную геолокацию для отслеживания вашей тренировки.</string>
     <string name="location_fine_button">Разрешить</string>
 
-    <string name="battery_optimization_title">Оптимизация Батареи</string>
-    <string name="battery_optimization_description">Рекомендуем ыыключить оптимизацию батареи для Athly что-бы предотвратить внезапное завершение тренировок.</string>
+    <string name="battery_optimization_title">Оптимизация батареи</string>
+    <string name="battery_optimization_description">Рекомендуем выключить оптимизацию батареи для Athly что-бы предотвратить внезапное завершение тренировок.</string>
     <string name="battery_optimization_button">Выключить</string>
     <string name="battery_optimization_disabled">Выключено</string>
 

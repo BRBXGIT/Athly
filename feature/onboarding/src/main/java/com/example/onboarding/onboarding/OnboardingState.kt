@@ -9,26 +9,39 @@ import androidx.compose.runtime.Immutable
 import com.example.design_system.theme.icons.AthlyIcons
 import com.example.onboarding.R
 
-internal val onboardingSteps: List<StepDesign> = buildList {
-    add(StepDesign.FineLocation())
-    add(StepDesign.BackgroundLocation())
+internal val onboardingSteps: List<StepContent> = buildList {
+    add(StepContent.Start())
+    add(StepContent.FineLocation())
+    add(StepContent.BackgroundLocation())
+    add(StepContent.BatteryOptimisation())
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        add(StepDesign.Notifications())
+        add(StepContent.Notifications())
     }
-    add(StepDesign.BatteryOptimisation())
-    add(StepDesign.OnboardingFinish())
+    add(StepContent.OnboardingFinish())
 }
 
 @Immutable
 data class OnboardingState(
-    val steps: List<StepDesign> = onboardingSteps,
+    val steps: List<StepContent> = onboardingSteps,
     val currentIndex: Int = 0,
 )
 
-sealed interface StepDesign {
+sealed interface StepContent {
     val titleRes: Int
     val descriptionRes: Int
     val collageIcons: CollageIcons
+
+    data class Start(
+        @param:StringRes override val titleRes: Int = R.string.start_title,
+        @param:StringRes override val descriptionRes: Int = R.string.start_description,
+        override val collageIcons: CollageIcons = CollageIcons(
+            topStartIcon = AthlyIcons.Filled.Airbuds,
+            bottomStartIcon = AthlyIcons.Outlined.HandHeart,
+            centerIcon = AthlyIcons.Outlined.Hand,
+            topEndIcon = AthlyIcons.Outlined.Unlocked,
+            bottomEndIcon = AthlyIcons.Filled.TeaCup,
+        ),
+    ) : StepContent
 
     data class FineLocation(
         @param:StringRes override val titleRes: Int = R.string.location_fine_title,
@@ -38,13 +51,13 @@ sealed interface StepDesign {
             bottomStartIcon = AthlyIcons.Outlined.Stop,
             centerIcon = AthlyIcons.Outlined.PointOnMap,
             topEndIcon = AthlyIcons.Outlined.Map,
-            bottomEndIcon = AthlyIcons.Filled.Hand,
+            bottomEndIcon = AthlyIcons.Filled.Scooter,
         ),
         val primaryButton: StepButton.Primary = StepButton.Primary(
             textRes = R.string.location_fine_button,
             permission = Manifest.permission.ACCESS_FINE_LOCATION,
         ),
-    ) : StepDesign
+    ) : StepContent
 
     data class BackgroundLocation(
         @param:StringRes override val titleRes: Int = R.string.location_background_title,
@@ -60,7 +73,7 @@ sealed interface StepDesign {
             textRes = R.string.location_background_button,
             permission = Manifest.permission.ACCESS_BACKGROUND_LOCATION,
         ),
-    ) : StepDesign
+    ) : StepContent
 
     @SuppressLint("InlinedApi")
     data class Notifications(
@@ -77,7 +90,7 @@ sealed interface StepDesign {
             textRes = R.string.notifications_button,
             permission = Manifest.permission.POST_NOTIFICATIONS,
         ),
-    ) : StepDesign
+    ) : StepContent
 
     data class BatteryOptimisation(
         @param:StringRes override val titleRes: Int = R.string.battery_optimization_title,
@@ -95,7 +108,7 @@ sealed interface StepDesign {
             permission = Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
         ),
         val secondaryButton: StepButton.Secondary = StepButton.Secondary()
-    ) : StepDesign
+    ) : StepContent
 
     data class OnboardingFinish(
         @param:StringRes override val titleRes: Int = R.string.onboarding_finish_title,
@@ -107,7 +120,7 @@ sealed interface StepDesign {
             topEndIcon = AthlyIcons.Filled.Heart,
             bottomEndIcon = AthlyIcons.Outlined.Cycling,
         ),
-    ) : StepDesign
+    ) : StepContent
 }
 
 sealed interface StepButton {

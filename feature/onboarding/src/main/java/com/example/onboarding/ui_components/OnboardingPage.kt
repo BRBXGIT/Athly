@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -58,84 +59,92 @@ import com.example.design_system.theme.theme.mTypography
 import com.example.onboarding.R
 import com.example.onboarding.onboarding.CollageIcons
 import com.example.onboarding.onboarding.OnboardingIntent
-import com.example.onboarding.onboarding.StepDesign
+import com.example.onboarding.onboarding.StepContent
 
 @Composable
 internal fun OnboardingPage(
     modifier: Modifier = Modifier,
-    stepDesign: StepDesign,
+    stepContent: StepContent,
     onEffect: (UiEffect) -> Unit,
     onIntent: (OnboardingIntent) -> Unit,
 ) {
     val requestPermission = rememberPermissionRequester(onEffect)
 
-    val currentPermission = when (stepDesign) {
-        is StepDesign.BackgroundLocation -> stepDesign.primaryButton.permission
-        is StepDesign.BatteryOptimisation -> stepDesign.primaryButton.permission
-        is StepDesign.FineLocation -> stepDesign.primaryButton.permission
-        is StepDesign.Notifications -> stepDesign.primaryButton.permission
-        is StepDesign.OnboardingFinish -> null
+    val currentPermission = when (stepContent) {
+        is StepContent.BackgroundLocation -> stepContent.primaryButton.permission
+        is StepContent.BatteryOptimisation -> stepContent.primaryButton.permission
+        is StepContent.FineLocation -> stepContent.primaryButton.permission
+        is StepContent.Notifications -> stepContent.primaryButton.permission
+        else -> null
     }
     val isGranted = rememberPermissionState(currentPermission)
     val canRequest = !isGranted
 
-    when (stepDesign) {
-        is StepDesign.BackgroundLocation -> {
-            OneButtonPage(
-                modifier = modifier,
-                titleRes = stepDesign.titleRes,
-                descriptionRes = stepDesign.descriptionRes,
-                buttonEnabledTextRes = stepDesign.primaryButton.textRes,
-                buttonDisabledTextRes = stepDesign.primaryButton.grantedTextRes,
-                onButtonClick = { requestPermission(stepDesign.primaryButton.permission) },
-                buttonEnabled = canRequest,
-                icons = stepDesign.collageIcons,
-            )
-        }
-        is StepDesign.BatteryOptimisation -> {
-            TwoButtonsPage(
-                modifier = modifier,
-                titleRes = stepDesign.titleRes,
-                descriptionRes = stepDesign.descriptionRes,
-                primaryButtonEnabledTextRes = stepDesign.primaryButton.textRes,
-                primaryButtonDisabledTextRes = stepDesign.primaryButton.grantedTextRes,
-                secondaryButtonTextRes = stepDesign.secondaryButton.textRes,
-                onSecondaryButtonClick = { onIntent(OnboardingIntent.ChangeToNextPage) },
-                onPrimaryButtonClick = { requestPermission(stepDesign.primaryButton.permission) },
-                primaryButtonEnabled = canRequest,
-                icons = stepDesign.collageIcons,
-            )
-        }
-        is StepDesign.FineLocation -> {
-            OneButtonPage(
-                modifier = modifier,
-                titleRes = stepDesign.titleRes,
-                descriptionRes = stepDesign.descriptionRes,
-                buttonEnabledTextRes = stepDesign.primaryButton.textRes,
-                buttonDisabledTextRes = stepDesign.primaryButton.grantedTextRes,
-                onButtonClick = { requestPermission(stepDesign.primaryButton.permission) },
-                buttonEnabled = canRequest,
-                icons = stepDesign.collageIcons,
-            )
-        }
-        is StepDesign.Notifications -> {
-            OneButtonPage(
-                modifier = modifier,
-                titleRes = stepDesign.titleRes,
-                descriptionRes = stepDesign.descriptionRes,
-                buttonEnabledTextRes = stepDesign.primaryButton.textRes,
-                buttonDisabledTextRes = stepDesign.primaryButton.grantedTextRes,
-                onButtonClick = { requestPermission(stepDesign.primaryButton.permission) },
-                buttonEnabled = canRequest,
-                icons = stepDesign.collageIcons,
-            )
-        }
-        is StepDesign.OnboardingFinish -> {
+    when (stepContent) {
+        is StepContent.Start -> {
             NoButtonsPage(
                 modifier = modifier,
-                titleRes = stepDesign.titleRes,
-                descriptionRes = stepDesign.descriptionRes,
-                icons = stepDesign.collageIcons,
+                titleRes = stepContent.titleRes,
+                descriptionRes = stepContent.descriptionRes,
+                icons = stepContent.collageIcons,
+            )
+        }
+        is StepContent.BackgroundLocation -> {
+            OneButtonPage(
+                modifier = modifier,
+                titleRes = stepContent.titleRes,
+                descriptionRes = stepContent.descriptionRes,
+                buttonEnabledTextRes = stepContent.primaryButton.textRes,
+                buttonDisabledTextRes = stepContent.primaryButton.grantedTextRes,
+                onButtonClick = { requestPermission(stepContent.primaryButton.permission) },
+                buttonEnabled = canRequest,
+                icons = stepContent.collageIcons,
+            )
+        }
+        is StepContent.BatteryOptimisation -> {
+            TwoButtonsPage(
+                modifier = modifier,
+                titleRes = stepContent.titleRes,
+                descriptionRes = stepContent.descriptionRes,
+                primaryButtonEnabledTextRes = stepContent.primaryButton.textRes,
+                primaryButtonDisabledTextRes = stepContent.primaryButton.grantedTextRes,
+                secondaryButtonTextRes = stepContent.secondaryButton.textRes,
+                onSecondaryButtonClick = { onIntent(OnboardingIntent.ChangeToNextPage) },
+                onPrimaryButtonClick = { requestPermission(stepContent.primaryButton.permission) },
+                primaryButtonEnabled = canRequest,
+                icons = stepContent.collageIcons,
+            )
+        }
+        is StepContent.FineLocation -> {
+            OneButtonPage(
+                modifier = modifier,
+                titleRes = stepContent.titleRes,
+                descriptionRes = stepContent.descriptionRes,
+                buttonEnabledTextRes = stepContent.primaryButton.textRes,
+                buttonDisabledTextRes = stepContent.primaryButton.grantedTextRes,
+                onButtonClick = { requestPermission(stepContent.primaryButton.permission) },
+                buttonEnabled = canRequest,
+                icons = stepContent.collageIcons,
+            )
+        }
+        is StepContent.Notifications -> {
+            OneButtonPage(
+                modifier = modifier,
+                titleRes = stepContent.titleRes,
+                descriptionRes = stepContent.descriptionRes,
+                buttonEnabledTextRes = stepContent.primaryButton.textRes,
+                buttonDisabledTextRes = stepContent.primaryButton.grantedTextRes,
+                onButtonClick = { requestPermission(stepContent.primaryButton.permission) },
+                buttonEnabled = canRequest,
+                icons = stepContent.collageIcons,
+            )
+        }
+        is StepContent.OnboardingFinish -> {
+            NoButtonsPage(
+                modifier = modifier,
+                titleRes = stepContent.titleRes,
+                descriptionRes = stepContent.descriptionRes,
+                icons = stepContent.collageIcons,
             )
         }
     }
@@ -283,8 +292,9 @@ private fun Header(
         Text(
             textAlign = TextAlign.Center,
             text = stringResource(titleRes),
-            style = mTypography.bodyLarge.copy(
-                fontSize = 32.sp
+            style = mTypography.displayMedium.copy(
+                fontSize = 30.sp,
+                fontWeight = FontWeight.W500
             ),
         )
 
@@ -529,9 +539,9 @@ fun rememberPermissionState(permission: String?): Boolean {
 private fun NoButtonsPagePreview() {
     NoButtonsPage(
         modifier = Modifier.fillMaxSize(),
-        titleRes = StepDesign.OnboardingFinish().titleRes,
-        descriptionRes = StepDesign.OnboardingFinish().descriptionRes,
-        icons = StepDesign.OnboardingFinish().collageIcons,
+        titleRes = StepContent.OnboardingFinish().titleRes,
+        descriptionRes = StepContent.OnboardingFinish().descriptionRes,
+        icons = StepContent.OnboardingFinish().collageIcons,
     )
 }
 
@@ -540,13 +550,13 @@ private fun NoButtonsPagePreview() {
 private fun OneButtonPagePreview() {
     OneButtonPage(
         modifier = Modifier.fillMaxSize(),
-        titleRes = StepDesign.FineLocation().titleRes,
-        descriptionRes = StepDesign.FineLocation().descriptionRes,
-        buttonEnabledTextRes = StepDesign.FineLocation().primaryButton.textRes,
-        buttonDisabledTextRes = StepDesign.FineLocation().primaryButton.grantedTextRes,
+        titleRes = StepContent.FineLocation().titleRes,
+        descriptionRes = StepContent.FineLocation().descriptionRes,
+        buttonEnabledTextRes = StepContent.FineLocation().primaryButton.textRes,
+        buttonDisabledTextRes = StepContent.FineLocation().primaryButton.grantedTextRes,
         onButtonClick = {},
         buttonEnabled = true,
-        icons = StepDesign.FineLocation().collageIcons,
+        icons = StepContent.FineLocation().collageIcons,
     )
 }
 
@@ -555,14 +565,14 @@ private fun OneButtonPagePreview() {
 private fun TwoButtonsPagePreview() {
     TwoButtonsPage(
         modifier = Modifier.fillMaxSize(),
-        titleRes = StepDesign.BatteryOptimisation().titleRes,
-        descriptionRes = StepDesign.BatteryOptimisation().descriptionRes,
-        primaryButtonEnabledTextRes = StepDesign.BatteryOptimisation().primaryButton.textRes,
-        primaryButtonDisabledTextRes = StepDesign.BatteryOptimisation().primaryButton.grantedTextRes,
-        secondaryButtonTextRes = StepDesign.BatteryOptimisation().secondaryButton.textRes,
+        titleRes = StepContent.BatteryOptimisation().titleRes,
+        descriptionRes = StepContent.BatteryOptimisation().descriptionRes,
+        primaryButtonEnabledTextRes = StepContent.BatteryOptimisation().primaryButton.textRes,
+        primaryButtonDisabledTextRes = StepContent.BatteryOptimisation().primaryButton.grantedTextRes,
+        secondaryButtonTextRes = StepContent.BatteryOptimisation().secondaryButton.textRes,
         onSecondaryButtonClick = {},
         onPrimaryButtonClick = {},
         primaryButtonEnabled = true,
-        icons = StepDesign.BatteryOptimisation().collageIcons,
+        icons = StepContent.BatteryOptimisation().collageIcons,
     )
 }

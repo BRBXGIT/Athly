@@ -6,6 +6,9 @@
     <string name="permission_denied">Sorry but without this permission the app can\'t work</string>
     <string name="skip">Skip</string>
 
+    <string name="start_title">Hello in Athly</string>
+    <string name="start_description">Before using app we need to grant some permissions from you.</string>
+
     <string name="notifications_title">Notifications</string>
     <string name="notifications_description">Enable notifications to control your training from the lock screen and notification shade.</string>
     <string name="notifications_button">Enable Notifications</string>
@@ -15,7 +18,7 @@
     <string name="location_fine_button">Enable Fine Location</string>
 
     <string name="battery_optimization_title">Battery Optimization</string>
-    <string name="battery_optimization_description">Some Android devices aggressively kill background apps. Disable battery optimization for Athly to prevent unexpected train interruptions</string>
+    <string name="battery_optimization_description">We recommend to disable battery optimization for Athly to prevent unexpected train interruptions.</string>
     <string name="battery_optimization_button">Disable Optimization</string>
     <string name="battery_optimization_disabled">Disabled</string>
 

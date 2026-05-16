@@ -28,6 +28,8 @@ object AthlyIcons {
         val CheckCircle = R.drawable.ic_check_circle
         val Whisk = R.drawable.ic_whisk
         val Cycling = R.drawable.ic_cycling
+        val Hand = R.drawable.ic_hand
+        val HandHeart = R.drawable.ic_hand_heart
     }
 
     object Filled {
@@ -35,12 +37,14 @@ object AthlyIcons {
         val DoubleCheck = R.drawable.ic_double_check_filled
         val MusicNote = R.drawable.ic_music_note_filled
         val Star = R.drawable.ic_star_filled
-        val Hand = R.drawable.hand_filled
+        val Scooter = R.drawable.ic_scooter_filled
         val Info = R.drawable.ic_info_filled
         val HandStars = R.drawable.ic_hand_stars_filled
         val MagicStick = R.drawable.ic_magic_stick_filled
         val Flag = R.drawable.ic_flag_filled
         val Heart = R.drawable.ic_heart_filled
+        val Airbuds = R.drawable.ic_airbuds_filled
+        val TeaCup = R.drawable.ic_tea_cup_filled
     }
 
     object Multicolored
