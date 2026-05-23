@@ -39,7 +39,6 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -82,7 +81,7 @@ internal fun OnboardingPage(
 
     when (stepContent) {
         is StepContent.Start -> {
-            NoButtonsPage(
+            OnboardingPage(
                 modifier = modifier,
                 titleRes = stepContent.titleRes,
                 descriptionRes = stepContent.descriptionRes,
@@ -90,7 +89,7 @@ internal fun OnboardingPage(
             )
         }
         is StepContent.BackgroundLocation -> {
-            OneButtonPage(
+            OnboardingPage(
                 modifier = modifier,
                 titleRes = stepContent.titleRes,
                 descriptionRes = stepContent.descriptionRes,
@@ -102,7 +101,7 @@ internal fun OnboardingPage(
             )
         }
         is StepContent.BatteryOptimisation -> {
-            TwoButtonsPage(
+            OnboardingPage(
                 modifier = modifier,
                 titleRes = stepContent.titleRes,
                 descriptionRes = stepContent.descriptionRes,
@@ -116,7 +115,7 @@ internal fun OnboardingPage(
             )
         }
         is StepContent.FineLocation -> {
-            OneButtonPage(
+            OnboardingPage(
                 modifier = modifier,
                 titleRes = stepContent.titleRes,
                 descriptionRes = stepContent.descriptionRes,
@@ -128,7 +127,7 @@ internal fun OnboardingPage(
             )
         }
         is StepContent.Notifications -> {
-            OneButtonPage(
+            OnboardingPage(
                 modifier = modifier,
                 titleRes = stepContent.titleRes,
                 descriptionRes = stepContent.descriptionRes,
@@ -140,7 +139,7 @@ internal fun OnboardingPage(
             )
         }
         is StepContent.OnboardingFinish -> {
-            NoButtonsPage(
+            OnboardingPage(
                 modifier = modifier,
                 titleRes = stepContent.titleRes,
                 descriptionRes = stepContent.descriptionRes,
@@ -151,7 +150,7 @@ internal fun OnboardingPage(
 }
 
 @Composable
-private fun NoButtonsPage(
+private fun OnboardingPage(
     modifier: Modifier = Modifier,
     @StringRes titleRes: Int,
     @StringRes descriptionRes: Int,
@@ -166,7 +165,7 @@ private fun NoButtonsPage(
             Text(
                 textAlign = TextAlign.Center,
                 text = stringResource(titleRes),
-                style = mTypography.displayMedium.copy(
+                style = mTypography.headlineLarge.copy(
                     fontSize = 32.sp
                 ),
             )
@@ -187,7 +186,7 @@ private fun NoButtonsPage(
 }
 
 @Composable
-private fun OneButtonPage(
+private fun OnboardingPage(
     modifier: Modifier = Modifier,
     @StringRes titleRes: Int,
     @StringRes descriptionRes: Int,
@@ -226,7 +225,7 @@ private fun OneButtonPage(
 
 
 @Composable
-private fun TwoButtonsPage(
+private fun OnboardingPage(
     modifier: Modifier = Modifier,
     @StringRes titleRes: Int,
     @StringRes descriptionRes: Int,
@@ -292,9 +291,8 @@ private fun Header(
         Text(
             textAlign = TextAlign.Center,
             text = stringResource(titleRes),
-            style = mTypography.displayMedium.copy(
-                fontSize = 30.sp,
-                fontWeight = FontWeight.W500
+            style = mTypography.headlineLarge.copy(
+                fontSize = 32.sp,
             ),
         )
 
@@ -536,8 +534,8 @@ fun rememberPermissionState(permission: String?): Boolean {
 
 @Preview(showBackground = true)
 @Composable
-private fun NoButtonsPagePreview() {
-    NoButtonsPage(
+private fun OnboardingPagePreview() {
+    OnboardingPage(
         modifier = Modifier.fillMaxSize(),
         titleRes = StepContent.OnboardingFinish().titleRes,
         descriptionRes = StepContent.OnboardingFinish().descriptionRes,
@@ -548,7 +546,7 @@ private fun NoButtonsPagePreview() {
 @Preview(showBackground = true)
 @Composable
 private fun OneButtonPagePreview() {
-    OneButtonPage(
+    OnboardingPage(
         modifier = Modifier.fillMaxSize(),
         titleRes = StepContent.FineLocation().titleRes,
         descriptionRes = StepContent.FineLocation().descriptionRes,
@@ -563,7 +561,7 @@ private fun OneButtonPagePreview() {
 @Preview(showBackground = true)
 @Composable
 private fun TwoButtonsPagePreview() {
-    TwoButtonsPage(
+    OnboardingPage(
         modifier = Modifier.fillMaxSize(),
         titleRes = StepContent.BatteryOptimisation().titleRes,
         descriptionRes = StepContent.BatteryOptimisation().descriptionRes,
