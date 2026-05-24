@@ -1,5 +1,5 @@
 package com.example.location.common
 
-enum class TrackingState {
+enum class DataTrackState {
     TRACKING, PAUSED, STOPPED,
 }

@@ -1,28 +1,28 @@
 package com.example.onboarding.onboarding
 
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.common.ui_helpers.effects.UiEffect
-import com.example.common.utils.toLazily
+import com.example.common.flow_utils.shareInLazily
+import com.example.common.flow_utils.stateInLazily
+import com.example.common.ui_utils.UiEffect
+import com.example.common.vm_utils.BaseMVIVM
 import com.example.domain.onboarding.repo.OnboardingRepo
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 internal class OnboardingVM(
     private val onboardingRepo: OnboardingRepo,
     private val dispatcherIo: CoroutineDispatcher
-) : ViewModel() {
+) : BaseMVIVM<OnboardingState, OnboardingIntent, UiEffect>() {
     private val _state = MutableStateFlow(OnboardingState())
-    val state = _state.toLazily(OnboardingState())
+    override val state = _state.stateInLazily(OnboardingState())
 
-    private val _effects = Channel<UiEffect>(Channel.BUFFERED)
-    val effects = _effects.receiveAsFlow()
+    private val _effects = MutableSharedFlow<UiEffect>()
+    override val effects = _effects.shareInLazily()
 
-    fun sendIntent(intent: OnboardingIntent) {
+    override fun onIntent(intent: OnboardingIntent) {
         when (intent) {
             OnboardingIntent.ChangeToNextPage -> {
                 _state.update { currentState ->
@@ -46,8 +46,8 @@ internal class OnboardingVM(
         }
     }
 
-    fun sendEffect(effect: UiEffect) {
-        viewModelScope.launch { _effects.send(effect) }
+    override fun onEffect(effect: UiEffect) {
+        viewModelScope.launch { _effects.emit(effect) }
     }
 
     private fun setOnboardingCompleted() {

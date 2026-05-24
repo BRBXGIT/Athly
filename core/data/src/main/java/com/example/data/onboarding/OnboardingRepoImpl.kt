@@ -1,6 +1,6 @@
 package com.example.data.onboarding
 
-import com.example.domain.onboarding.models.OnboardingState
+import com.example.domain.onboarding.models.DomainOnboardingState
 import com.example.domain.onboarding.repo.OnboardingRepo
 import com.example.local.onboarding.OnboardingPrefsManager
 import kotlinx.coroutines.flow.Flow
@@ -10,7 +10,7 @@ class OnboardingRepoImpl(
     private val onboardingPrefsManager: OnboardingPrefsManager
 ) : OnboardingRepo {
 
-    override val isOnboardingCompleted: Flow<OnboardingState>
+    override val isOnboardingCompleted: Flow<DomainOnboardingState>
         get() = onboardingPrefsManager.isOnboardingCompleted
             .map { it.toOnboardingState() }
 
@@ -18,10 +18,10 @@ class OnboardingRepoImpl(
         onboardingPrefsManager.saveOnboardingCompleted()
     }
 
-    private fun Boolean?.toOnboardingState(): OnboardingState =
+    private fun Boolean?.toOnboardingState(): DomainOnboardingState =
         when(this) {
-            true -> OnboardingState.Passed
-            false -> OnboardingState.NotPassed
-            null -> OnboardingState.NotPassed
+            true -> DomainOnboardingState.Passed
+            false -> DomainOnboardingState.NotPassed
+            null -> DomainOnboardingState.NotPassed
         }
 }

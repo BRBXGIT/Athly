@@ -1,4 +1,4 @@
-package com.example.track.components
+package com.example.track.ui_components
 
 import com.example.home.R
 import androidx.compose.foundation.layout.Row

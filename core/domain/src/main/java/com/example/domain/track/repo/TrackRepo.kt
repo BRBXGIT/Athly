@@ -1,16 +1,16 @@
 package com.example.domain.track.repo
 
-import com.example.domain.track.models.Track
-import com.example.domain.track.models.TrackException
+import com.example.domain.track.models.track.DomainTrack
+import com.example.domain.track.models.DomainLocationException
 import kotlinx.coroutines.flow.Flow
 
 interface TrackRepo {
 
-    val track: Flow<Track>
-    val exceptions: Flow<TrackException>
+    val domainTrack: Flow<DomainTrack>
+    val exceptions: Flow<DomainLocationException>
 
     fun startService()
-    fun pauseService()
+    fun continueOrPauseService()
     fun stopService()
     fun restartLocation()
 }

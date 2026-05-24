@@ -1,11 +1,11 @@
 package com.example.domain.onboarding.repo
 
-import com.example.domain.onboarding.models.OnboardingState
+import com.example.domain.onboarding.models.DomainOnboardingState
 import kotlinx.coroutines.flow.Flow
 
 interface OnboardingRepo {
 
-    val isOnboardingCompleted: Flow<OnboardingState>
+    val isOnboardingCompleted: Flow<DomainOnboardingState>
 
     suspend fun saveOnboardingCompleted()
 }

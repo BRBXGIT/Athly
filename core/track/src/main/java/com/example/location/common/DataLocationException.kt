@@ -1,5 +1,5 @@
 package com.example.location.common
 
-enum class LocationException {
+enum class DataLocationException {
     GpsDisabled,
 }

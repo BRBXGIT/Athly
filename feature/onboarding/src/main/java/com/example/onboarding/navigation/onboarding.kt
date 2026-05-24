@@ -9,7 +9,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.example.common.navigation.NavigationBase
-import com.example.common.ui_helpers.effects.HandleCommonEffects
+import com.example.common.ui_utils.HandleCommonEffects
 import com.example.onboarding.onboarding.Onboarding
 import com.example.onboarding.onboarding.OnboardingIntent
 import com.example.onboarding.onboarding.OnboardingVM
@@ -26,7 +26,7 @@ fun NavGraphBuilder.onboarding(
     val state by onboardingVM.state.collectAsStateWithLifecycle()
 
     BackHandler(enabled = state.currentIndex > 0) {
-        onboardingVM.sendIntent(OnboardingIntent.ChangeToPreviousPage)
+        onboardingVM.onIntent(OnboardingIntent.ChangeToPreviousPage)
     }
 
     val snackbarHostState = remember { SnackbarHostState() }
@@ -40,7 +40,7 @@ fun NavGraphBuilder.onboarding(
     Onboarding(
         state = state,
         snackbarHostState = snackbarHostState,
-        onIntent = onboardingVM::sendIntent,
-        onEffect = onboardingVM::sendEffect
+        onIntent = onboardingVM::onIntent,
+        onEffect = onboardingVM::onEffect
     )
 }

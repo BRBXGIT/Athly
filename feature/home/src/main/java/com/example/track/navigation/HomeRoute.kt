@@ -18,11 +18,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.example.common.navigation.NavigationBase
-import com.example.domain.track.models.TrackException
+import com.example.domain.track.models.DomainLocationException
 import com.example.home.R
-import com.example.track.home.Home
-import com.example.track.home.HomeIntent
-import com.example.track.home.HomeVM
+import com.example.track.screen.Home
+import com.example.track.screen.models.HomeIntent
+import com.example.track.screen.vm.HomeVM
 import com.google.android.gms.common.api.ResolvableApiException
 import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationServices
@@ -43,19 +43,19 @@ fun NavGraphBuilder.home() = composable<HomeRoute> {
 
     val snackbarHostState = remember { SnackbarHostState() }
 
-    HandleLocationExceptions(vm.locationExceptions, snackbarHostState, vm::sendIntent)
+    HandleLocationExceptions(vm.locationExceptions, snackbarHostState, vm::onIntent)
 
     Home(
         state = state,
         snackbarHostState = snackbarHostState,
-        onIntent = vm::sendIntent
+        onIntent = vm::onIntent
     )
 }
 
 
 @Composable
 private fun HandleLocationExceptions(
-    exceptions: Flow<TrackException>,
+    exceptions: Flow<DomainLocationException>,
     snackbarHostState: SnackbarHostState,
     onIntent: (HomeIntent) -> Unit,
 ) {
@@ -85,7 +85,7 @@ private fun HandleLocationExceptions(
     LaunchedEffect(exceptions) {
         exceptions.collect { exception ->
             when (exception) {
-                TrackException.GpsDisabled ->
+                DomainLocationException.GpsDisabled ->
                     showGpsDialog(context, settingResultRequest)
             }
         }

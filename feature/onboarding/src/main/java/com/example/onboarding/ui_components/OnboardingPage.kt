@@ -49,7 +49,7 @@ import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.example.common.ui_helpers.effects.UiEffect
+import com.example.common.ui_utils.UiEffect
 import com.example.design_system.components.icons.AthlyIcon
 import com.example.design_system.theme.theme.mColors
 import com.example.design_system.theme.theme.mDimens

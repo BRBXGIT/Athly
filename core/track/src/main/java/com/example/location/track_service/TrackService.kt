@@ -10,7 +10,7 @@ import androidx.core.app.NotificationCompat
 import com.example.common.dispatchers.DispatcherQualifier
 import com.example.common.formatters.formatDistanceKM
 import com.example.common.formatters.formatTimeHMS
-import com.example.location.common.TrackingState
+import com.example.location.common.DataTrackState
 import com.example.location.location_client.LocationClient
 import com.example.location.track_manager.TrackDataSource
 import com.example.location.track_manager.TrackInteractor
@@ -53,10 +53,10 @@ class TrackService : Service(), KoinComponent {
     }
 
     private fun startLocationService() {
-        if (trackDataSource.trackingState.value == TrackingState.TRACKING) return
+        if (trackDataSource.trackState.value == DataTrackState.TRACKING) return
 
-        val isFirstStart = trackDataSource.trackingState.value == TrackingState.STOPPED
-        trackInteractor.updateTrackingState(TrackingState.TRACKING)
+        val isFirstStart = trackDataSource.trackState.value == DataTrackState.STOPPED
+        trackInteractor.updateTrackingState(DataTrackState.TRACKING)
 
         if (isFirstStart) {
             startForeground(FOREGROUND_ID, buildNotification())
@@ -84,8 +84,8 @@ class TrackService : Service(), KoinComponent {
                 trackInteractor.emitException(exception)
             }
             .onEach { location ->
-                if (trackDataSource.trackingState.value == TrackingState.TRACKING) {
-                    trackInteractor.processLocaiton(location)
+                if (trackDataSource.trackState.value == DataTrackState.TRACKING) {
+                    trackInteractor.processLocation(location)
                 }
             }
             .launchIn(locationScope)
@@ -98,7 +98,7 @@ class TrackService : Service(), KoinComponent {
     private fun buildNotification(): Notification {
         val timeFormatted = trackDataSource.timeSeconds.value.formatTimeHMS()
         val distanceKm = trackDataSource.distanceMeters.value.formatDistanceKM()
-        val isPaused = trackDataSource.trackingState.value == TrackingState.PAUSED
+        val isPaused = trackDataSource.trackState.value == DataTrackState.PAUSED
 
         val contentText = getString(
             /* resId = */ R.string.tracking_notification_content,
@@ -132,13 +132,13 @@ class TrackService : Service(), KoinComponent {
     }
 
     private fun pauseLocationService() {
-        val currentState = trackDataSource.trackingState.value
-        if (currentState == TrackingState.TRACKING) {
-            trackInteractor.updateTrackingState(TrackingState.PAUSED)
+        val currentState = trackDataSource.trackState.value
+        if (currentState == DataTrackState.TRACKING) {
+            trackInteractor.updateTrackingState(DataTrackState.PAUSED)
             locationJob?.cancel()
             timerJob?.cancel()
-        } else if (currentState == TrackingState.PAUSED) {
-            trackInteractor.updateTrackingState(TrackingState.TRACKING)
+        } else if (currentState == DataTrackState.PAUSED) {
+            trackInteractor.updateTrackingState(DataTrackState.TRACKING)
             observeLocation()
             startTimer()
         }

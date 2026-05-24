@@ -1,15 +1,12 @@
 package com.example.track.di
 
-import com.example.common.dispatchers.DispatcherQualifier
-import com.example.track.home.HomeVM
+import com.example.common.vm_utils.BaseMVIVM
+import com.example.track.screen.vm.HomeVM
+import org.koin.core.module.dsl.viewModelOf
+import org.koin.dsl.bind
 import org.koin.dsl.module
-import org.koin.core.module.dsl.viewModel
 
 val homeModule = module {
-    viewModel {
-        HomeVM(
-            trackRepo = get(),
-            dispatcherIo = get(qualifier = DispatcherQualifier.DispatcherIo)
-        )
-    }
+
+    viewModelOf(::HomeVM) bind BaseMVIVM::class
 }

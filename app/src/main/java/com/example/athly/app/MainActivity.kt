@@ -9,7 +9,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.athly.navigation.NavGraph
 import com.example.athly.starting.AppStartingVM
 import com.example.design_system.theme.theme.AthlyTheme
-import com.example.domain.onboarding.models.OnboardingState
+import com.example.domain.onboarding.models.DomainOnboardingState
 import com.example.onboarding.navigation.OnboardingRoute
 import com.example.track.navigation.HomeRoute
 import org.koin.androidx.compose.koinViewModel
@@ -23,9 +23,9 @@ class MainActivity : ComponentActivity() {
             val appStartingState by appStartingVM.state.collectAsStateWithLifecycle()
 
             AthlyTheme {
-                if (appStartingState.onboardingState !is OnboardingState.Loading) {
-                    val startDestination = when (appStartingState.onboardingState) {
-                        OnboardingState.Passed -> HomeRoute
+                if (appStartingState.domainOnboardingState !is DomainOnboardingState.Loading) {
+                    val startDestination = when (appStartingState.domainOnboardingState) {
+                        DomainOnboardingState.Passed -> HomeRoute
                         else -> OnboardingRoute
                     }
                     NavGraph(startDestination)

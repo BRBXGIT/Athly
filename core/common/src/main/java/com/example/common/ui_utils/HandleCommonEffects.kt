@@ -1,4 +1,4 @@
-package com.example.common.ui_helpers.effects
+package com.example.common.ui_utils
 
 import android.content.Context
 import androidx.compose.material3.SnackbarHostState

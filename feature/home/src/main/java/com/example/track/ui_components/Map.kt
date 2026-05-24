@@ -1,13 +1,12 @@
-package com.example.track.components
+package com.example.track.ui_components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.design_system.theme.theme.mColors
-import com.example.domain.track.models.PathPoint
 import kotlinx.collections.immutable.ImmutableList
 import org.maplibre.compose.expressions.dsl.const
 import org.maplibre.compose.expressions.dsl.exponential
@@ -15,6 +14,7 @@ import org.maplibre.compose.expressions.dsl.interpolate
 import org.maplibre.compose.expressions.dsl.zoom
 import org.maplibre.compose.expressions.value.LineCap
 import org.maplibre.compose.expressions.value.LineJoin
+import org.maplibre.compose.layers.CircleLayer
 import org.maplibre.compose.layers.LineLayer
 import org.maplibre.compose.map.MapOptions
 import org.maplibre.compose.map.MaplibreMap
@@ -29,14 +29,9 @@ import org.maplibre.geojson.Point
 @Composable
 fun Map(
     modifier: Modifier = Modifier,
-    points: ImmutableList<PathPoint>,
+    pathPoints: ImmutableList<Point>,
+    accuracy: Double,
 ) {
-    val routePoints = remember(points) {
-        points.map { pathPoint ->
-            Point.fromLngLat(pathPoint.longitude, pathPoint.latitude)
-        }
-    }
-
     Box(modifier) {
         MaplibreMap(
             modifier = Modifier.align(Alignment.Center),
@@ -44,17 +39,26 @@ fun Map(
             options = MapOptions(ornamentOptions = OrnamentOptions.AllDisabled),
         ) {
             val routeGeoJson = rememberGeoJsonSource(
-                GeoJsonData.JsonString(LineString.fromLngLats(routePoints).toJson())
+                data = GeoJsonData.JsonString(LineString.fromLngLats(pathPoints).toJson())
             )
             MapLine(routeGeoJson)
+
+            if (pathPoints.isNotEmpty()) {
+                val userGeoJson = rememberGeoJsonSource(
+                    data = GeoJsonData.JsonString(pathPoints.last().toJson())
+                )
+                LocationPuck(
+                    locationSource = userGeoJson,
+                    accuracy = accuracy,
+                    metersPerDp = 3000.0,
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun MapLine(
-    jsonSource: Source,
-) {
+private fun MapLine(jsonSource: Source) {
     LineLayer(
         id = "route-line",
         source = jsonSource,
@@ -70,5 +74,39 @@ private fun MapLine(
             20f to const(15.dp)
         ),
         dasharray = const(listOf(0.01f, 4f))
+    )
+}
+
+@Composable
+private fun LocationPuck(
+    locationSource: Source,
+    accuracy: Double,
+    metersPerDp: Double,
+) {
+    val isLocationAccurate = accuracy <= 10.0f
+    CircleLayer(
+        id = "location-accuracy",
+        visible = isLocationAccurate,
+        source = locationSource,
+        radius = const((accuracy / metersPerDp).dp),
+        opacity = const(.5f),
+        color = const(mColors.primary),
+        strokeColor = const(mColors.onPrimary),
+        strokeWidth = const(1.dp),
+    )
+    CircleLayer(
+        id = "location-puck-shadow",
+        source = locationSource,
+        radius = const(12.dp),
+        blur = const(.5f),
+        color = const(mColors.onPrimaryContainer),
+    )
+    CircleLayer(
+        id = "location-puck",
+        source = locationSource,
+        radius = const(5.dp),
+        strokeWidth = const(3.dp),
+        strokeColor = const(Color.White),
+        color = const(if (isLocationAccurate) mColors.surfaceContainerHigh else mColors.surfaceContainerLow),
     )
 }

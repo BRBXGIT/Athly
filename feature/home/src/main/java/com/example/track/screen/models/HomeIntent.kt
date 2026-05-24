@@ -1,10 +1,10 @@
-package com.example.track.home
+package com.example.track.screen.models
 
-sealed interface HomeIntent {
+interface HomeIntent {
+
     data object StartTraining : HomeIntent
     data object ContinueOrPauseTraining : HomeIntent
     data object StopTraining : HomeIntent
     data object RestartLocation : HomeIntent
-
-    data object ToggleLock : HomeIntent
+    data object ToggleControllerLock : HomeIntent
 }

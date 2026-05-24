@@ -2,7 +2,7 @@ package com.example.athly.starting
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.common.utils.toEagerly
+import com.example.common.flow_utils.stateInEagerly
 import com.example.domain.onboarding.repo.OnboardingRepo
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -13,7 +13,7 @@ class AppStartingVM(
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(AppStartingState())
-    val state = _state.toEagerly(AppStartingState())
+    val state = _state.stateInEagerly(AppStartingState())
 
     init {
         observeOnboardingState()
@@ -22,7 +22,7 @@ class AppStartingVM(
     private fun observeOnboardingState() {
         viewModelScope.launch {
             onboardingRepo.isOnboardingCompleted.collect { onboardingState ->
-                _state.update { it.copy(onboardingState = onboardingState) }
+                _state.update { it.copy(domainOnboardingState = onboardingState) }
             }
         }
     }

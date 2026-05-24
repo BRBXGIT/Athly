@@ -1,4 +1,4 @@
-package com.example.common.ui_helpers.effects
+package com.example.common.ui_utils
 
 import com.example.common.navigation.NavigationBase
 import android.content.Intent

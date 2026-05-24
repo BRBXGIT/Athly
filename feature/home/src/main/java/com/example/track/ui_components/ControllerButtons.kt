@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package com.example.track.components
+package com.example.track.ui_components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
@@ -11,7 +11,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -30,13 +29,13 @@ import com.example.design_system.theme.theme.AthlyTheme
 import com.example.design_system.theme.theme.mColors
 import com.example.design_system.theme.theme.mDimens
 import com.example.design_system.theme.theme.mMotionScheme
-import com.example.domain.track.models.TrackState
-import com.example.track.home.HomeIntent
+import com.example.track.logic.track.models.UiTrackState
+import com.example.track.screen.models.HomeIntent
 
 @Composable
 fun ControllerButtons(
     modifier: Modifier = Modifier,
-    trackState: TrackState,
+    uiTrackState: UiTrackState,
     onIntent: (HomeIntent) -> Unit,
     isControllerLocked: Boolean,
 ) {
@@ -45,8 +44,8 @@ fun ControllerButtons(
         horizontalArrangement = Arrangement.spacedBy(mDimens.paddingSmall),
         modifier = modifier
     ) {
-        val additionalButtonsVisible = trackState != TrackState.STOPPED
-        val paused = trackState == TrackState.PAUSED
+        val additionalButtonsVisible = uiTrackState != UiTrackState.STOPPED
+        val paused = uiTrackState == UiTrackState.PAUSED
         ControllerButton(
             visible = additionalButtonsVisible,
             icon = if (paused) AthlyIcons.Outlined.Play else AthlyIcons.Outlined.Pause,
@@ -56,17 +55,17 @@ fun ControllerButtons(
         )
 
         ControllerButton(
-            icon = if (trackState == TrackState.STOPPED) {
+            icon = if (uiTrackState == UiTrackState.STOPPED) {
                 AthlyIcons.Outlined.Run
             } else {
                 if (isControllerLocked) AthlyIcons.Outlined.Lock else AthlyIcons.Outlined.Unlocked
             },
-            checked = trackState != TrackState.STOPPED && isControllerLocked,
+            checked = uiTrackState != UiTrackState.STOPPED && isControllerLocked,
             onClick = {
-                if (trackState == TrackState.STOPPED) {
+                if (uiTrackState == UiTrackState.STOPPED) {
                     onIntent(HomeIntent.StartTraining)
                 } else {
-                    onIntent(HomeIntent.ToggleLock)
+                    onIntent(HomeIntent.ToggleControllerLock)
                 }
             }
         )
@@ -138,7 +137,7 @@ private fun ControllerButtonPreview() {
     AthlyTheme {
         Box {
             ControllerButtons(
-                trackState = TrackState.TRACKING,
+                uiTrackState = UiTrackState.TRACKING,
                 onIntent = {},
                 isControllerLocked = false
             )

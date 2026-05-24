@@ -1,16 +1,17 @@
 package com.example.location.track_manager
 
 import android.location.Location
-import com.example.location.common.TrackingState
+import com.example.location.common.DataTrackState
 import com.example.location.location_client.LocationClient
-import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 
 interface TrackDataSource {
 
     val timeSeconds: StateFlow<Long>
     val distanceMeters: StateFlow<Float>
+    val accuracy: StateFlow<Float>
     val pathPoints: StateFlow<List<Location>>
-    val trackingState: StateFlow<TrackingState>
-    val exception: Flow<LocationClient.Exception>
+    val trackState: StateFlow<DataTrackState>
+    val exception: SharedFlow<LocationClient.Exception>
 }

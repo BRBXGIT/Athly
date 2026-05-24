@@ -1,7 +1,7 @@
 package com.example.athly.starting
 
-import com.example.domain.onboarding.models.OnboardingState
+import com.example.domain.onboarding.models.DomainOnboardingState
 
 data class AppStartingState(
-    val onboardingState: OnboardingState = OnboardingState.Loading
+    val domainOnboardingState: DomainOnboardingState = DomainOnboardingState.Loading
 )

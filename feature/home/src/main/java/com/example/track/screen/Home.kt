@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalMaterial3Api::class)
 
-package com.example.track.home
+package com.example.track.screen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -24,10 +24,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.design_system.theme.theme.mColors
 import com.example.design_system.theme.theme.mDimens
-import com.example.domain.track.models.murmanskMockTrack
-import com.example.track.components.ControllerButtons
-import com.example.track.components.Map
-import com.example.track.components.TimeAndDistance
+import com.example.track.logic.track.models.murmanskRoute
+import com.example.track.screen.models.HomeIntent
+import com.example.track.screen.models.HomeState
+import com.example.track.ui_components.ControllerButtons
+import com.example.track.ui_components.Map
+import com.example.track.ui_components.TimeAndDistance
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,7 +64,8 @@ fun Home(
         },
     ) { innerPadding ->
         Map(
-            points = murmanskMockTrack.pathPoints,
+            pathPoints = murmanskRoute,
+            accuracy = state.trackState.accuracy,
             modifier = Modifier
                 .fillMaxSize()
                 .background(mColors.background)
@@ -79,8 +82,8 @@ fun Home(
                 .asPaddingValues()
                 .calculateTopPadding() + mediumPadding
             TimeAndDistance(
-                meters = state.track.distanceMeters,
-                seconds = state.track.timeSeconds,
+                meters = state.trackState.distanceMeters,
+                seconds = state.trackState.timeSeconds,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(
@@ -90,9 +93,9 @@ fun Home(
             )
 
             ControllerButtons(
-                trackState = state.track.trackState,
+                uiTrackState = state.trackState.trackState,
                 onIntent = onIntent,
-                isControllerLocked = state.isControllerLocked,
+                isControllerLocked = state.controllerState.isControllerLocked,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(bottom = mDimens.paddingExtraLarge)
