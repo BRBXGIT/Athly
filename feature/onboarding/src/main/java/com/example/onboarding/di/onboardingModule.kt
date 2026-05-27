@@ -1,5 +1,6 @@
 package com.example.onboarding.di
 
+import com.example.common.dispatchers.DispatcherQualifier
 import com.example.common.vm_utils.BaseMVIVM
 import com.example.onboarding.onboarding.OnboardingVM
 import org.koin.core.module.dsl.viewModel
@@ -11,7 +12,7 @@ val onboardingModule = module {
     viewModel {
         OnboardingVM(
             onboardingRepo = get(),
-            dispatcherIo = get(),
+            dispatcherIo = get(qualifier = DispatcherQualifier.DispatcherIo),
         )
     } bind BaseMVIVM::class
 }

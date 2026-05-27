@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.Flow
 interface TrackRepo {
 
     val domainTrack: Flow<DomainTrack>
-    val exceptions: Flow<DomainLocationException>
+    val exceptions: Flow<DomainLocationException?>
 
     fun startService()
     fun continueOrPauseService()

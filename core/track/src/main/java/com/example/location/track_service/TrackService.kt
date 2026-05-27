@@ -101,24 +101,24 @@ class TrackService : Service(), KoinComponent {
         val isPaused = trackDataSource.trackState.value == DataTrackState.PAUSED
 
         val contentText = getString(
-            /* resId = */ R.string.tracking_notification_content,
-            /* ...formatArgs = */ timeFormatted,
+            R.string.tracking_notification_content,
+            timeFormatted,
             distanceKm
         )
 
         val activityIntent = Intent(
-            /* packageContext = */ this,
-            /* cls = */ Class.forName("com.example.athly.app.MainActivity")
+            this,
+            Class.forName("com.example.athly.app.MainActivity")
         ).apply {
             action = Intent.ACTION_MAIN
             addCategory(Intent.CATEGORY_LAUNCHER)
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
         }
         val pendingIntent = PendingIntent.getActivity(
-            /* context = */ this,
-            /* requestCode = */ 0,
-            /* intent = */ activityIntent,
-            /* flags = */ PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            this,
+            0,
+            activityIntent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
         return NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)

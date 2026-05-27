@@ -38,8 +38,8 @@ class TrackRepoImpl(
         )
     }
 
-    override val exceptions: Flow<DomainLocationException>
-        get() = trackDataSource.exception.map { it.toTrackException() }
+    override val exceptions: Flow<DomainLocationException?>
+        get() = trackDataSource.exceptions.map { it.toTrackException() }
 
     override fun startService() {
         sendCommand(TrackService.ACTION_START)
@@ -81,8 +81,10 @@ class TrackRepoImpl(
             DataTrackState.STOPPED -> DomainTrackState.STOPPED
         }
 
-    private fun LocationClient.Exception.toTrackException(): DomainLocationException =
-        when (this.value) {
+    private fun LocationClient.Exception?.toTrackException(): DomainLocationException? =
+        when (this?.value) {
             DataLocationException.GpsDisabled -> DomainLocationException.GpsDisabled
+            DataLocationException.LowAccuracy -> DomainLocationException.LowAccuracy
+            null -> null
         }
 }

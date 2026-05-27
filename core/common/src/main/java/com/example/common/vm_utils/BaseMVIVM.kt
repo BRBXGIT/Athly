@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 
-abstract class BaseMVIVM <State, Intent, Effect>(
+abstract class BaseMVIVM<State, in Intent, Effect>(
     initialState: State,
 ) : ViewModel() {
 

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="gps_disabled_message">We can\'t create route without GPS or Wi-Fi</string>
+    <string name="low_accuracy_message">Can\'t find you on map accuracy is too low</string>
 </resources>

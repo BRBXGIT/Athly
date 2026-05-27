@@ -6,9 +6,9 @@ import com.example.location.location_client.LocationClient
 
 interface TrackInteractor {
 
-    fun processLocation(location: Location)
     fun updateTrackingState(state: DataTrackState)
     fun reset()
     suspend fun tickTimer(onUpdate: () -> Unit)
     suspend fun emitException(exception: LocationClient.Exception)
+    suspend fun processLocation(location: Location)
 }

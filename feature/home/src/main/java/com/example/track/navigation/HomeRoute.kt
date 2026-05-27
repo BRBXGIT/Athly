@@ -28,7 +28,7 @@ import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.LocationSettingsRequest
 import com.google.android.gms.location.Priority
-import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import org.koin.androidx.compose.koinViewModel
@@ -55,7 +55,7 @@ fun NavGraphBuilder.home() = composable<HomeRoute> {
 
 @Composable
 private fun HandleLocationExceptions(
-    exceptions: Flow<DomainLocationException>,
+    exceptions: SharedFlow<DomainLocationException?>,
     snackbarHostState: SnackbarHostState,
     onIntent: (HomeIntent) -> Unit,
 ) {
@@ -76,17 +76,30 @@ private fun HandleLocationExceptions(
                 snackbarHostState.showSnackbar(
                     message = gpsDisabledMessage,
                     withDismissAction = true,
-                    duration = SnackbarDuration.Short,
+                    duration = SnackbarDuration.Indefinite,
                 )
             }
         }
     }
 
+    val lowAccuracyMessage = stringResource(R.string.low_accuracy_message)
     LaunchedEffect(exceptions) {
         exceptions.collect { exception ->
             when (exception) {
-                DomainLocationException.GpsDisabled ->
+                DomainLocationException.GpsDisabled -> {
                     showGpsDialog(context, settingResultRequest)
+                }
+                null -> {
+                    snackbarScope.launch { snackbarHostState.currentSnackbarData?.dismiss() }
+                }
+                DomainLocationException.LowAccuracy -> {
+                    snackbarScope.launch {
+                        snackbarHostState.showSnackbar(
+                            message = lowAccuracyMessage,
+                            duration = SnackbarDuration.Indefinite,
+                        )
+                    }
+                }
             }
         }
     }
