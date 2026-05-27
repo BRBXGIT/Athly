@@ -19,6 +19,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -30,6 +31,12 @@ import com.example.track.screen.models.HomeState
 import com.example.track.ui_components.ControllerButtons
 import com.example.track.ui_components.Map
 import com.example.track.ui_components.TimeAndDistance
+import com.example.track.ui_components.ZoomToUserButton
+import kotlinx.coroutines.launch
+import org.maplibre.compose.camera.CameraPosition
+import org.maplibre.compose.camera.rememberCameraState
+import org.maplibre.spatialk.geojson.Position
+import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -63,7 +70,9 @@ fun Home(
             }
         },
     ) { innerPadding ->
+        val cameraState = rememberCameraState()
         Map(
+            cameraState = cameraState,
             pathPoints = murmanskRoute,
             accuracy = state.trackState.accuracy,
             modifier = Modifier
@@ -99,6 +108,33 @@ fun Home(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(bottom = mDimens.paddingExtraLarge)
+            )
+
+            val animationScope = rememberCoroutineScope()
+            val pathPoints = state.trackState.pathPoints
+            ZoomToUserButton(
+                enabled = pathPoints.isNotEmpty(),
+                onClick = {
+                    val userLocation = pathPoints.last()
+                    animationScope.launch {
+                        cameraState.animateTo(
+                            duration = 500.milliseconds,
+                            finalPosition = CameraPosition(
+                                zoom = 15.0,
+                                target = Position(
+                                    latitude = userLocation.latitude(),
+                                    longitude = userLocation.longitude(),
+                                )
+                            ),
+                        )
+                    }
+                },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(
+                        end = mediumPadding,
+                        bottom = mediumPadding
+                    )
             )
         }
     }

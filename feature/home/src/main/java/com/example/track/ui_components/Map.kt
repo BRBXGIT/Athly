@@ -8,6 +8,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.design_system.theme.theme.mColors
 import kotlinx.collections.immutable.ImmutableList
+import org.maplibre.compose.camera.CameraState
+import org.maplibre.compose.camera.rememberCameraState
 import org.maplibre.compose.expressions.dsl.const
 import org.maplibre.compose.expressions.dsl.exponential
 import org.maplibre.compose.expressions.dsl.interpolate
@@ -29,11 +31,13 @@ import org.maplibre.geojson.Point
 @Composable
 fun Map(
     modifier: Modifier = Modifier,
+    cameraState: CameraState,
     pathPoints: ImmutableList<Point>,
     accuracy: Double,
 ) {
     Box(modifier) {
         MaplibreMap(
+            cameraState = cameraState,
             modifier = Modifier.align(Alignment.Center),
             baseStyle = BaseStyle.Uri("asset://map_styles/map_style_dark.json"),
             options = MapOptions(ornamentOptions = OrnamentOptions.AllDisabled),
@@ -50,7 +54,7 @@ fun Map(
                 LocationPuck(
                     locationSource = userGeoJson,
                     accuracy = accuracy,
-                    metersPerDp = 3000.0,
+                    metersPerDp = cameraState.metersPerDpAtTarget,
                 )
             }
         }
@@ -62,7 +66,7 @@ private fun MapLine(jsonSource: Source) {
     LineLayer(
         id = "route-line",
         source = jsonSource,
-        color = const(mColors.primary),
+        color = const(mColors.secondary),
         cap = const(LineCap.Round),
         join = const(LineJoin.Round),
         width = interpolate(
@@ -84,29 +88,31 @@ private fun LocationPuck(
     metersPerDp: Double,
 ) {
     val isLocationAccurate = accuracy <= 10.0f
+
     CircleLayer(
         id = "location-accuracy",
         visible = isLocationAccurate,
         source = locationSource,
         radius = const((accuracy / metersPerDp).dp),
-        opacity = const(.5f),
+        opacity = const(0.2f),
         color = const(mColors.primary),
-        strokeColor = const(mColors.onPrimary),
-        strokeWidth = const(1.dp),
+        strokeColor = const(mColors.primary),
+        strokeWidth = const(1.5.dp)
     )
+
     CircleLayer(
-        id = "location-puck-shadow",
+        id = "location-puck-border",
         source = locationSource,
-        radius = const(12.dp),
-        blur = const(.5f),
-        color = const(mColors.onPrimaryContainer),
+        radius = const(8.dp),
+        strokeWidth = const(4.dp),
+        strokeColor = const(mColors.primaryContainer),
+        color = const(Color.Transparent)
     )
+
     CircleLayer(
         id = "location-puck",
         source = locationSource,
         radius = const(5.dp),
-        strokeWidth = const(3.dp),
-        strokeColor = const(Color.White),
-        color = const(if (isLocationAccurate) mColors.surfaceContainerHigh else mColors.surfaceContainerLow),
+        color = const(mColors.primary)
     )
 }

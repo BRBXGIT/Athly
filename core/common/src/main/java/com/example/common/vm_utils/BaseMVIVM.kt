@@ -1,15 +1,22 @@
 package com.example.common.vm_utils
 
 import androidx.lifecycle.ViewModel
-import kotlinx.coroutines.flow.Flow
+import com.example.common.flow_utils.shareInLazily
+import com.example.common.flow_utils.stateInLazily
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.emptyFlow
 
-abstract class BaseMVIVM <State, Intent, Effect> : ViewModel() {
+abstract class BaseMVIVM <State, Intent, Effect>(
+    initialState: State,
+) : ViewModel() {
 
-    abstract val state: StateFlow<State>
+    protected val _state = MutableStateFlow(initialState)
+    open val state: StateFlow<State> = _state.stateInLazily(initialState)
 
-    open val effects: Flow<Effect> = emptyFlow()
+    protected val _effects = MutableSharedFlow<Effect>()
+    open val effects: SharedFlow<Effect> = _effects.shareInLazily()
 
     abstract fun onIntent(intent: Intent)
 
