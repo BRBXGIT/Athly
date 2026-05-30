@@ -9,7 +9,6 @@ import androidx.compose.ui.unit.dp
 import com.example.design_system.theme.theme.mColors
 import kotlinx.collections.immutable.ImmutableList
 import org.maplibre.compose.camera.CameraState
-import org.maplibre.compose.camera.rememberCameraState
 import org.maplibre.compose.expressions.dsl.const
 import org.maplibre.compose.expressions.dsl.exponential
 import org.maplibre.compose.expressions.dsl.interpolate

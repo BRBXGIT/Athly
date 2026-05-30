@@ -45,7 +45,7 @@
             </intent-filter>
         </activity>
 
-        <service android:name="com.example.location.track_service.TrackService" android:foregroundServiceType="location" />
+        <service android:name="com.example.location.run_service.RunService" android:foregroundServiceType="location" />
     </application>
 
 </manifest>

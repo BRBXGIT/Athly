@@ -29,6 +29,9 @@ composeNavigation = "2.9.7"
 # Room
 roomKtx = "2.8.4"
 
+# Moshi
+moshi = "1.15.2"
+
 # Coil
 coilCompose = "2.7.0"
 
@@ -98,6 +101,10 @@ androidx-material3-android = { module = "androidx.compose.material3:material3-an
 # Room
 androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "roomKtx" }
 androidx-room-ktx = { module = "androidx.room:room-ktx", version.ref = "roomKtx" }
+
+# Moshi
+moshi = { module = "com.squareup.moshi:moshi", version.ref = "moshi" }
+moshi-kotlin = { module = "com.squareup.moshi:moshi-kotlin", version.ref = "moshi" }
 
 # Naivation & serialization
 navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "composeNavigation" }

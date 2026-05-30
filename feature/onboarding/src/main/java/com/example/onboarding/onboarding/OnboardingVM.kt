@@ -3,7 +3,7 @@ package com.example.onboarding.onboarding
 import androidx.lifecycle.viewModelScope
 import com.example.common.ui_utils.UiEffect
 import com.example.common.vm_utils.BaseMVIVM
-import com.example.domain.onboarding.repo.OnboardingRepo
+import com.example.domain.onboarding.OnboardingRepo
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch

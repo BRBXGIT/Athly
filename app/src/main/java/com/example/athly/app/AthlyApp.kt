@@ -5,13 +5,15 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import com.example.athly.di.appStartingModule
 import com.example.common.dispatchers.dispatchersModule
+import com.example.common.moshi.moshiModule
 import com.example.common.notifications.notificationManagerModule
 import com.example.data.di.repoModule
 import com.example.local.di.data_store.dataStoreModule
 import com.example.local.di.prefs_manager.prefsManagerModule
+import com.example.local.di.runs_db.runsDbModule
 import com.example.location.di.locationClientModule
-import com.example.location.di.trackInteractorModule
-import com.example.location.track_service.TrackService
+import com.example.location.di.runInteractorModule
+import com.example.location.run_service.RunService
 import com.example.onboarding.di.onboardingModule
 import com.example.track.di.homeModule
 import org.koin.android.ext.android.inject
@@ -30,12 +32,14 @@ internal class AthlyApp : Application() {
                 // Local
                 dataStoreModule,
                 prefsManagerModule,
+                runsDbModule,
                 // Location
                 locationClientModule,
-                trackInteractorModule,
+                runInteractorModule,
                 // Common
                 dispatchersModule,
                 notificationManagerModule,
+                moshiModule,
                 // Repo
                 repoModule,
                 // Features
@@ -47,8 +51,8 @@ internal class AthlyApp : Application() {
         }
 
         val channel = NotificationChannel(
-            TrackService.NOTIFICATION_CHANNEL_ID,
-            TrackService.NOTIFICATION_CHANNEL_NAME,
+            RunService.NOTIFICATION_CHANNEL_ID,
+            RunService.NOTIFICATION_CHANNEL_NAME,
             NotificationManager.IMPORTANCE_HIGH
         )
         notificationManager.createNotificationChannel(channel)

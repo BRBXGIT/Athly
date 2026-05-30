@@ -44,4 +44,7 @@ dependencies {
     // Koin
     implementation(libs.koin.core)
     implementation(libs.koin.android)
+    // Moshi
+    implementation(libs.moshi)
+    implementation(libs.moshi.kotlin)
 }

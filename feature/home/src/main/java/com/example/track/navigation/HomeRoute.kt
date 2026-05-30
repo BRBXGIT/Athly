@@ -19,8 +19,8 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.example.common.navigation.NavigationBase
 import com.example.home.R
-import com.example.track.logic.exceptions.models.ExceptionsState
-import com.example.track.logic.exceptions.models.UiException
+import com.example.track.logic.common.managers.exceptions.models.ExceptionsState
+import com.example.track.logic.common.models.UiException
 import com.example.track.screen.Home
 import com.example.track.screen.HomeVM
 import com.example.track.screen.models.HomeIntent

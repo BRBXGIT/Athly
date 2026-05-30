@@ -3,46 +3,76 @@ package com.example.track.screen
 import androidx.lifecycle.viewModelScope
 import com.example.common.flow_utils.stateInLazily
 import com.example.common.vm_utils.BaseMVIVM
-import com.example.domain.track.repo.TrackRepo
+import com.example.domain.run.run.RunRepo
+import com.example.domain.run.saved.SavedRunsRepo
 import com.example.track.logic.controller.manager.ControllerManager
-import com.example.track.logic.controller.manager.ControllerManagerImpl
-import com.example.track.logic.exceptions.manager.ExceptionsManager
-import com.example.track.logic.exceptions.manager.ExceptionsManagerImpl
-import com.example.track.logic.track.manager.TrackManager
-import com.example.track.logic.track.manager.TrackManagerImpl
+import com.example.track.logic.controller.manager.ControllerHomeManagerImpl
+import com.example.track.logic.common.managers.exceptions.manager.ExceptionsManager
+import com.example.track.logic.common.managers.exceptions.manager.ExceptionsManagerImpl
+import com.example.track.logic.run.manager.RunManager
+import com.example.track.logic.run.manager.RunManagerImpl
+import com.example.track.logic.saved_runs.manager.SavedRunsManager
+import com.example.track.logic.saved_runs.manager.SavedRunsManagerImpl
+import com.example.track.logic.saved_runs.models.UiSavedRun
 import com.example.track.screen.models.HomeIntent
 import com.example.track.screen.models.HomeState
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.combine
 
-internal class HomeVM(trackRepo: TrackRepo) : BaseMVIVM<HomeState, HomeIntent, Unit>(
+internal class HomeVM(
+    runRepo: RunRepo,
+    savedRunsRepo: SavedRunsRepo,
+    dispatchedIo: CoroutineDispatcher,
+) : BaseMVIVM<HomeState, HomeIntent, Unit>(
     initialState = HomeState(),
 ) {
-    private val controllerManager: ControllerManager = ControllerManagerImpl()
-    private val trackManager: TrackManager = TrackManagerImpl(trackRepo, viewModelScope)
-    private val exceptionsManager: ExceptionsManager = ExceptionsManagerImpl(trackRepo, viewModelScope)
+    private val controllerManager: ControllerManager = ControllerHomeManagerImpl()
+    private val runManager: RunManager = RunManagerImpl(runRepo, viewModelScope)
+    private val exceptionsManager: ExceptionsManager = ExceptionsManagerImpl(runRepo, viewModelScope)
+    private val savedRunsManager: SavedRunsManager = SavedRunsManagerImpl(
+        savedRunsRepo = savedRunsRepo,
+        scope = viewModelScope,
+        dispatcherIo = dispatchedIo,
+        exceptionsManager = exceptionsManager,
+    )
 
     override val state = combine(
-        flow = trackManager.state,
+        flow = runManager.state,
         flow2 = controllerManager.state,
-        flow3 = exceptionsManager.exceptionsState,
-    ) { trackState, controllerState, exceptionsState ->
+        flow3 = exceptionsManager.state,
+        flow4 = savedRunsManager.state,
+    ) { trackState, controllerState, exceptionsState, savedRunsState ->
         HomeState(
-            trackState = trackState,
+            runState = trackState,
             controllerState = controllerState,
             exceptionState = exceptionsState,
+            savedRunsState = savedRunsState,
         )
     }.stateInLazily(HomeState())
 
     override fun onIntent(intent: HomeIntent) {
         when (intent) {
-            HomeIntent.ContinueOrPauseTraining -> trackManager.continueOrPauseTraining()
-            HomeIntent.StopTraining -> trackManager.stopTraining()
-            HomeIntent.RestartLocation -> trackManager.restartLocation()
-            HomeIntent.ToggleControllerLock -> controllerManager.toggleControllerLock()
+            // Run
+            HomeIntent.ContinueOrPauseTraining -> runManager.continueOrPauseTraining()
+            HomeIntent.StopTraining -> runManager.stopTraining()
+            HomeIntent.RestartLocation -> runManager.restartLocation()
             HomeIntent.StartTraining -> {
-                trackManager.startTraining()
+                runManager.startTraining()
                 controllerManager.toggleControllerLock()
             }
+            // Controller
+            HomeIntent.ToggleControllerLock -> controllerManager.toggleControllerLock()
+            // Saved runs
+            HomeIntent.AddRun -> savedRunsManager.upsertRun(
+                run = UiSavedRun(
+                    timeSeconds = _state.value.runState.timeSeconds,
+                    distanceMeters = _state.value.runState.distanceMeters,
+                    pathPoints = _state.value.runState.pathPoints,
+                    date = System.currentTimeMillis(),
+                )
+            )
+            is HomeIntent.SelectRun -> savedRunsManager.selectRunById(intent.id)
+            is HomeIntent.DeleteRun -> savedRunsManager.deleteRunById(intent.id)
         }
     }
 }

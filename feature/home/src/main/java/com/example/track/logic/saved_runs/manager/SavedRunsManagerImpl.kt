@@ -1,0 +1,89 @@
+package com.example.track.logic.saved_runs.manager
+
+import com.example.domain.run.saved.SavedRunsRepo
+import com.example.domain.run.saved.models.DomainSavedRun
+import com.example.track.logic.common.managers.BaseHomeManager
+import com.example.track.logic.common.managers.exceptions.manager.ExceptionsManager
+import com.example.track.logic.common.mappers.toDomainPathPoints
+import com.example.track.logic.common.mappers.toUiPathPoints
+import com.example.track.logic.common.models.UiException
+import com.example.track.logic.saved_runs.models.SavedRunsState
+import com.example.track.logic.saved_runs.models.UiSavedRun
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toPersistentList
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+internal class SavedRunsManagerImpl(
+    private val savedRunsRepo: SavedRunsRepo,
+    private val scope: CoroutineScope,
+    private val dispatcherIo: CoroutineDispatcher,
+    private val exceptionsManager: ExceptionsManager,
+) : BaseHomeManager<SavedRunsState>(SavedRunsState()),
+    SavedRunsManager {
+
+    init {
+        observeRuns()
+    }
+
+    override fun selectRunById(id: Int) {
+        scope.launch(dispatcherIo) {
+            val run = savedRunsRepo.getRunById(id)
+            run?.let {
+                _state.update { state ->
+                    state.copy(
+                        selectedRun = run.toUiSavedRun()
+                    )
+                }
+            } ?: exceptionsManager.sendException(UiException.RunNotFound)
+        }
+    }
+
+    override fun upsertRun(run: UiSavedRun) {
+        scope.launch(dispatcherIo) {
+            savedRunsRepo.upsertRun(run.toDomainSavedRun())
+        }
+    }
+
+    override fun deleteRunById(id: Int) {
+        scope.launch(dispatcherIo) {
+            savedRunsRepo.deleteRunById(id)
+        }
+    }
+
+    private fun observeRuns() {
+        scope.launch {
+            savedRunsRepo.getRuns().collect { domainRuns ->
+                _state.update { state ->
+                    state.copy(
+                        runs = domainRuns.toUiSavedRun(),
+                    )
+                }
+            }
+        }
+    }
+
+    // --- Mappers ---
+    private fun List<DomainSavedRun>.toUiSavedRun(): ImmutableList<UiSavedRun> =
+        this.map { domainRun -> domainRun.toUiSavedRun() }.toPersistentList()
+
+    private fun DomainSavedRun.toUiSavedRun(): UiSavedRun =
+        UiSavedRun(
+            timeSeconds = this.timeSeconds,
+            distanceMeters = this.distanceMeters,
+            pathPoints = this.pathPoints.toUiPathPoints(),
+            id = this.id,
+            date = this.date,
+        )
+
+    private fun UiSavedRun.toDomainSavedRun(): DomainSavedRun =
+        DomainSavedRun(
+            timeSeconds = this.timeSeconds,
+            distanceMeters = this.distanceMeters,
+            pathPoints = this.pathPoints.toDomainPathPoints(),
+            id = this.id,
+            date = this.date,
+        )
+}

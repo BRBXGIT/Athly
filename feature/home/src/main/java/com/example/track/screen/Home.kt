@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.example.design_system.theme.theme.mColors
 import com.example.design_system.theme.theme.mDimens
 import com.example.design_system.theme.theme.mShapes
-import com.example.track.logic.track.models.murmanskRoute
+import com.example.track.logic.run.models.murmanskRoute
 import com.example.track.screen.models.HomeIntent
 import com.example.track.screen.models.HomeState
 import com.example.track.ui_components.ControllerButtons
@@ -77,7 +77,7 @@ internal fun Home(
         Map(
             cameraState = cameraState,
             pathPoints = murmanskRoute,
-            accuracy = state.trackState.accuracy,
+            accuracy = state.runState.accuracy,
             modifier = Modifier
                 .fillMaxSize()
                 .background(mColors.background)
@@ -100,8 +100,8 @@ internal fun Home(
                     .padding(top = topPadding)
             ) {
                 TimeAndDistance(
-                    meters = state.trackState.distanceMeters,
-                    seconds = state.trackState.timeSeconds,
+                    meters = state.runState.distanceMeters,
+                    seconds = state.runState.timeSeconds,
                     modifier = Modifier
                         .align(Alignment.End)
                         .padding(
@@ -120,7 +120,7 @@ internal fun Home(
             }
 
             ControllerButtons(
-                uiTrackState = state.trackState.trackState,
+                uiRunState = state.runState.trackState,
                 onIntent = onIntent,
                 isControllerLocked = state.controllerState.isControllerLocked,
                 modifier = Modifier
@@ -129,7 +129,7 @@ internal fun Home(
             )
 
             val animationScope = rememberCoroutineScope()
-            val pathPoints = state.trackState.pathPoints
+            val pathPoints = state.runState.pathPoints
             ZoomToUserButton(
                 enabled = pathPoints.isNotEmpty(),
                 onClick = {
