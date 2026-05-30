@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -25,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.design_system.theme.theme.mColors
 import com.example.design_system.theme.theme.mDimens
+import com.example.design_system.theme.theme.mShapes
 import com.example.track.logic.track.models.murmanskRoute
 import com.example.track.screen.models.HomeIntent
 import com.example.track.screen.models.HomeState
@@ -47,7 +49,6 @@ fun Home(
 ) {
     BottomSheetScaffold(
         sheetPeekHeight = 128.dp,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
         sheetContent = {
             Box(
                 modifier = Modifier
@@ -90,6 +91,20 @@ fun Home(
                 .systemBars
                 .asPaddingValues()
                 .calculateTopPadding() + mediumPadding
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = topPadding + mDimens.paddingExtraLarge)
+            ) { data ->
+                Snackbar(
+                    snackbarData = data,
+                    shape = mShapes.medium,
+                    containerColor = mColors.tertiaryContainer,
+                    contentColor = mColors.onTertiaryContainer,
+                )
+            }
+
             TimeAndDistance(
                 meters = state.trackState.distanceMeters,
                 seconds = state.trackState.timeSeconds,
@@ -99,15 +114,6 @@ fun Home(
                         top = topPadding,
                         end = mediumPadding
                     )
-            )
-
-            ControllerButtons(
-                uiTrackState = state.trackState.trackState,
-                onIntent = onIntent,
-                isControllerLocked = state.controllerState.isControllerLocked,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = mDimens.paddingExtraLarge)
             )
 
             val animationScope = rememberCoroutineScope()
@@ -133,8 +139,17 @@ fun Home(
                     .align(Alignment.BottomEnd)
                     .padding(
                         end = mediumPadding,
-                        bottom = mediumPadding
+                        bottom = mediumPadding,
                     )
+            )
+
+            ControllerButtons(
+                uiTrackState = state.trackState.trackState,
+                onIntent = onIntent,
+                isControllerLocked = state.controllerState.isControllerLocked,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = mDimens.paddingExtraLarge)
             )
         }
     }

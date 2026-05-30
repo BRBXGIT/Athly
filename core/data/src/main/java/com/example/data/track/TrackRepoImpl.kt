@@ -10,7 +10,6 @@ import com.example.domain.track.models.track.DomainTrackState
 import com.example.domain.track.repo.TrackRepo
 import com.example.location.common.DataLocationException
 import com.example.location.common.DataTrackState
-import com.example.location.location_client.LocationClient
 import com.example.location.track_manager.TrackDataSource
 import com.example.location.track_service.TrackService
 import kotlinx.coroutines.flow.Flow
@@ -19,7 +18,7 @@ import kotlinx.coroutines.flow.map
 
 class TrackRepoImpl(
     private val context: Context,
-    private val trackDataSource: TrackDataSource
+    trackDataSource: TrackDataSource
 ) : TrackRepo {
 
     override val domainTrack: Flow<DomainTrack> = combine(
@@ -38,8 +37,8 @@ class TrackRepoImpl(
         )
     }
 
-    override val exceptions: Flow<DomainLocationException?>
-        get() = trackDataSource.exceptions.map { it.toTrackException() }
+    override val exceptions: Flow<DomainLocationException?> =
+        trackDataSource.exceptions.map { it.toTrackException() }
 
     override fun startService() {
         sendCommand(TrackService.ACTION_START)
@@ -81,8 +80,8 @@ class TrackRepoImpl(
             DataTrackState.STOPPED -> DomainTrackState.STOPPED
         }
 
-    private fun LocationClient.Exception?.toTrackException(): DomainLocationException? =
-        when (this?.value) {
+    private fun DataLocationException?.toTrackException(): DomainLocationException? =
+        when (this) {
             DataLocationException.GpsDisabled -> DomainLocationException.GpsDisabled
             DataLocationException.LowAccuracy -> DomainLocationException.LowAccuracy
             null -> null

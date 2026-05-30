@@ -90,14 +90,16 @@ private fun HandleLocationExceptions(
                     showGpsDialog(context, settingResultRequest)
                 }
                 null -> {
-                    snackbarScope.launch { snackbarHostState.currentSnackbarData?.dismiss() }
+                    launch { snackbarHostState.currentSnackbarData?.dismiss() }
                 }
                 DomainLocationException.LowAccuracy -> {
-                    snackbarScope.launch {
-                        snackbarHostState.showSnackbar(
-                            message = lowAccuracyMessage,
-                            duration = SnackbarDuration.Indefinite,
-                        )
+                    launch {
+                        snackbarScope.launch {
+                            snackbarHostState.showSnackbar(
+                                message = lowAccuracyMessage,
+                                duration = SnackbarDuration.Indefinite,
+                            )
+                        }
                     }
                 }
             }

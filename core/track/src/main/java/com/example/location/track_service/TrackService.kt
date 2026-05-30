@@ -76,12 +76,11 @@ class TrackService : Service(), KoinComponent {
 
     private fun observeLocation() {
         locationJob?.cancel()
-
         locationJob = locationClient
             .getLocationUpdates(2000L)
             .catch {
                 val exception = it as LocationClient.Exception
-                trackInteractor.emitException(exception)
+                trackInteractor.emitException(exception.value)
             }
             .onEach { location ->
                 if (trackDataSource.trackState.value == DataTrackState.TRACKING) {

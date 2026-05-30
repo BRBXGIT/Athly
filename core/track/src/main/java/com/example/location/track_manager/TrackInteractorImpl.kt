@@ -4,7 +4,6 @@ import android.location.Location
 import android.os.SystemClock
 import com.example.location.common.DataLocationException
 import com.example.location.common.DataTrackState
-import com.example.location.location_client.LocationClient
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,21 +28,21 @@ class TrackInteractorImpl : TrackInteractor, TrackDataSource {
     private val _dataTrackState = MutableStateFlow(DataTrackState.STOPPED)
     override val trackState = _dataTrackState.asStateFlow()
 
-    private val _exceptions = MutableSharedFlow<LocationClient.Exception?>()
+    private val _exceptions = MutableSharedFlow<DataLocationException?>()
     override val exceptions = _exceptions.asSharedFlow()
 
     override suspend fun processLocation(location: Location) {
         val accuracy = location.accuracy
         _accuracy.value = accuracy
-        val lastExceptionIsLowAccuracy =
-            exceptions.replayCache.lastOrNull()?.value == DataLocationException.LowAccuracy
+        val currentException =
+            exceptions.replayCache.lastOrNull()
         if (accuracy > 20f) {
-            if (!lastExceptionIsLowAccuracy) {
-                emitException(LocationClient.Exception(DataLocationException.LowAccuracy))
+            if (currentException != DataLocationException.LowAccuracy) {
+                emitException(DataLocationException.LowAccuracy)
             }
             return
         }
-        if (lastExceptionIsLowAccuracy) {
+        if (currentException != null) {
             _exceptions.emit(null)
         }
 
@@ -71,7 +70,7 @@ class TrackInteractorImpl : TrackInteractor, TrackDataSource {
         _dataTrackState.value = DataTrackState.STOPPED
     }
 
-    override suspend fun emitException(exception: LocationClient.Exception) {
+    override suspend fun emitException(exception: DataLocationException) {
         _exceptions.emit(exception)
     }
 

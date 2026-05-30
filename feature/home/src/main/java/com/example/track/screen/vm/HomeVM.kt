@@ -15,13 +15,13 @@ import com.example.track.screen.models.HomeState
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.combine
 
-class HomeVM(private val trackRepo: TrackRepo) : BaseMVIVM<HomeState, HomeIntent, Unit>(
+class HomeVM(trackRepo: TrackRepo) : BaseMVIVM<HomeState, HomeIntent, Unit>(
     initialState = HomeState(),
 ) {
     private val controllerManager: ControllerManager = ControllerManagerImpl()
     private val trackManager: TrackManager = TrackManagerImpl(trackRepo, viewModelScope)
 
-    override val state get() = combine(
+    override val state = combine(
         flow = trackManager.state,
         flow2 = controllerManager.state,
     ) { trackState, controllerState ->
@@ -31,8 +31,8 @@ class HomeVM(private val trackRepo: TrackRepo) : BaseMVIVM<HomeState, HomeIntent
         )
     }.stateInLazily(HomeState())
 
-    val locationExceptions: SharedFlow<DomainLocationException?>
-        get() = trackRepo.exceptions.shareInLazily()
+    val locationExceptions: SharedFlow<DomainLocationException?> =
+        trackRepo.exceptions.shareInLazily()
 
     override fun onIntent(intent: HomeIntent) {
         when (intent) {

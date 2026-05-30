@@ -28,7 +28,7 @@ fun ZoomToUserButton(
     ) {
         AthlyIcon(
             icon = AthlyIcons.Outlined.Gps,
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(12.dp)
         )
     }
 }
