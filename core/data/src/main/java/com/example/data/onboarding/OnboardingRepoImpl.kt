@@ -6,7 +6,7 @@ import com.example.local.onboarding.OnboardingPrefsManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class OnboardingRepoImpl(
+internal class OnboardingRepoImpl(
     private val onboardingPrefsManager: OnboardingPrefsManager
 ) : OnboardingRepo {
 

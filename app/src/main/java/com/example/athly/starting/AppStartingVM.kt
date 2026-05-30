@@ -1,19 +1,17 @@
 package com.example.athly.starting
 
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.common.flow_utils.stateInEagerly
+import com.example.common.vm_utils.BaseMVIVM
 import com.example.domain.onboarding.repo.OnboardingRepo
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class AppStartingVM(
+internal class AppStartingVM(
     private val onboardingRepo: OnboardingRepo,
-) : ViewModel() {
+) : BaseMVIVM<AppStartingState, Unit, Unit>(AppStartingState()) {
 
-    private val _state = MutableStateFlow(AppStartingState())
-    val state = _state.stateInEagerly(AppStartingState())
+    override val state = _state.stateInEagerly(AppStartingState())
 
     init {
         observeOnboardingState()

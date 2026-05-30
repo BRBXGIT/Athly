@@ -20,7 +20,7 @@ import com.example.design_system.theme.theme.mShapes
 import com.example.design_system.theme.theme.mTypography
 
 @Composable
-fun TimeAndDistance(
+internal fun TimeAndDistance(
     modifier: Modifier = Modifier,
     seconds: Long,
     meters: Float,

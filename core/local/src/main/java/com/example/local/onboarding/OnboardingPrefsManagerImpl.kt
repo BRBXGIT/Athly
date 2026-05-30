@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.Flow
 /**
  * Manages the state of the first-launch onboarding experience.
  */
-class OnboardingPrefsManagerImpl(
+internal class OnboardingPrefsManagerImpl(
     dataStore: DataStore<Preferences>
 ) : OnboardingPrefsManager, BasePrefsManager(dataStore) {
 

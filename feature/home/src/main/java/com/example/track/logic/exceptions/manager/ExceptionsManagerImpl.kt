@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class ExceptionsManagerImpl(
+internal class ExceptionsManagerImpl(
     private val trackRepo: TrackRepo,
     private val scope: CoroutineScope,
 ) : ExceptionsManager {

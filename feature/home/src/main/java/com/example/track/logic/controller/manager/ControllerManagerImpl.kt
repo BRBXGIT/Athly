@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-class ControllerManagerImpl : ControllerManager {
+internal class ControllerManagerImpl : ControllerManager {
 
     private val _state = MutableStateFlow(ControllerState())
     override val state = _state.asStateFlow()

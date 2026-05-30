@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.maplibre.geojson.Point
 
-class TrackManagerImpl(
+internal class TrackManagerImpl(
     private val trackRepo: TrackRepo,
     private val scope: CoroutineScope,
 ) : TrackManager {

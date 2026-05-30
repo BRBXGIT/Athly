@@ -18,7 +18,7 @@ import org.koin.android.ext.android.inject
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 
-class AthlyApp : Application() {
+internal class AthlyApp : Application() {
 
     private val notificationManager: NotificationManager by inject()
 

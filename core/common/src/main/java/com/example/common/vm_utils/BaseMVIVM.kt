@@ -18,7 +18,7 @@ abstract class BaseMVIVM<State, in Intent, Effect>(
     protected val _effects = MutableSharedFlow<Effect>()
     open val effects: SharedFlow<Effect> = _effects.shareInLazily()
 
-    abstract fun onIntent(intent: Intent)
+    open fun onIntent(intent: Intent) {}
 
     open fun onEffect(effect: Effect) {}
 }

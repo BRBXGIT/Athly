@@ -14,7 +14,7 @@ import com.example.onboarding.navigation.OnboardingRoute
 import com.example.track.navigation.HomeRoute
 import org.koin.androidx.compose.koinViewModel
 
-class MainActivity : ComponentActivity() {
+internal class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

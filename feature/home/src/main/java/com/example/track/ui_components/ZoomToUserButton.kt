@@ -13,7 +13,7 @@ import com.example.design_system.theme.theme.AthlyTheme
 import com.example.design_system.theme.theme.mColors
 
 @Composable
-fun ZoomToUserButton(
+internal fun ZoomToUserButton(
     modifier: Modifier = Modifier,
     enabled: Boolean,
     onClick: () -> Unit,

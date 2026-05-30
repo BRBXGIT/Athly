@@ -14,7 +14,7 @@ import com.example.track.screen.models.HomeIntent
 import com.example.track.screen.models.HomeState
 import kotlinx.coroutines.flow.combine
 
-class HomeVM(trackRepo: TrackRepo) : BaseMVIVM<HomeState, HomeIntent, Unit>(
+internal class HomeVM(trackRepo: TrackRepo) : BaseMVIVM<HomeState, HomeIntent, Unit>(
     initialState = HomeState(),
 ) {
     private val controllerManager: ControllerManager = ControllerManagerImpl()

@@ -31,7 +31,7 @@ import com.example.onboarding.R
 import com.example.onboarding.onboarding.OnboardingIntent
 
 @Composable
-fun BottomBar(
+internal fun BottomBar(
     modifier: Modifier = Modifier,
     currentIndex: Int,
     totalSteps: Int,

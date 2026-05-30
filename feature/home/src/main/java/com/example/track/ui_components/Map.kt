@@ -29,7 +29,7 @@ import org.maplibre.geojson.LineString
 import org.maplibre.geojson.Point
 
 @Composable
-fun Map(
+internal fun Map(
     modifier: Modifier = Modifier,
     cameraState: CameraState,
     pathPoints: ImmutableList<Point>,

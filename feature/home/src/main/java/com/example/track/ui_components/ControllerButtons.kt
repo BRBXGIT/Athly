@@ -33,7 +33,7 @@ import com.example.track.logic.track.models.UiTrackState
 import com.example.track.screen.models.HomeIntent
 
 @Composable
-fun ControllerButtons(
+internal fun ControllerButtons(
     modifier: Modifier = Modifier,
     uiTrackState: UiTrackState,
     onIntent: (HomeIntent) -> Unit,

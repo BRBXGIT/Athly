@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 
-class TrackRepoImpl(
+internal class TrackRepoImpl(
     private val context: Context,
     trackDataSource: TrackDataSource
 ) : TrackRepo {

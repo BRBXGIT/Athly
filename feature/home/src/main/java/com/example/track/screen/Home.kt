@@ -44,7 +44,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun Home(
+internal fun Home(
     state: HomeState,
     snackbarHostState: SnackbarHostState,
     onIntent: (HomeIntent) -> Unit,

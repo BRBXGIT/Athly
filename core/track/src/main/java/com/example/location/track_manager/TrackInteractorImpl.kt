@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-class TrackInteractorImpl : TrackInteractor, TrackDataSource {
+internal class TrackInteractorImpl : TrackInteractor, TrackDataSource {
 
     private val _timeSeconds = MutableStateFlow(0L)
     override val timeSeconds = _timeSeconds.asStateFlow()
