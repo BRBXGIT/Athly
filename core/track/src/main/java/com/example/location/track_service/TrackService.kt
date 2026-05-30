@@ -80,7 +80,7 @@ class TrackService : Service(), KoinComponent {
             .getLocationUpdates(2000L)
             .catch {
                 val exception = it as LocationClient.Exception
-                trackInteractor.emitException(exception.value)
+                trackInteractor.updateException(exception.value)
             }
             .onEach { location ->
                 if (trackDataSource.trackState.value == DataTrackState.TRACKING) {

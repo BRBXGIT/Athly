@@ -10,6 +10,6 @@ interface TrackInteractor {
     fun updateTrackingState(state: DataTrackState)
     fun reset()
     suspend fun tickTimer(onUpdate: () -> Unit)
-    suspend fun emitException(exception: DataLocationException)
+    suspend fun updateException(exception: DataLocationException)
     suspend fun processLocation(location: Location)
 }

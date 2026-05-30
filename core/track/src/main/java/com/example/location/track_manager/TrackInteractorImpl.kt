@@ -5,9 +5,7 @@ import android.os.SystemClock
 import com.example.location.common.DataLocationException
 import com.example.location.common.DataTrackState
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
@@ -28,22 +26,18 @@ class TrackInteractorImpl : TrackInteractor, TrackDataSource {
     private val _dataTrackState = MutableStateFlow(DataTrackState.STOPPED)
     override val trackState = _dataTrackState.asStateFlow()
 
-    private val _exceptions = MutableSharedFlow<DataLocationException?>()
-    override val exceptions = _exceptions.asSharedFlow()
+    private val _currentException = MutableStateFlow<DataLocationException?>(null)
+    override val currentException = _currentException.asStateFlow()
 
     override suspend fun processLocation(location: Location) {
         val accuracy = location.accuracy
         _accuracy.value = accuracy
-        val currentException =
-            exceptions.replayCache.lastOrNull()
         if (accuracy > 20f) {
-            if (currentException != DataLocationException.LowAccuracy) {
-                emitException(DataLocationException.LowAccuracy)
-            }
+            _currentException.value = DataLocationException.LowAccuracy
             return
         }
-        if (currentException != null) {
-            _exceptions.emit(null)
+        if (_currentException.value != null) {
+            _currentException.value = null
         }
 
         val currentPoints = pathPoints.value
@@ -67,11 +61,12 @@ class TrackInteractorImpl : TrackInteractor, TrackDataSource {
         _timeSeconds.value = 0L
         _distanceMeters.value = 0f
         _pathPoints.value = emptyList()
+        _currentException.value = null
         _dataTrackState.value = DataTrackState.STOPPED
     }
 
-    override suspend fun emitException(exception: DataLocationException) {
-        _exceptions.emit(exception)
+    override suspend fun updateException(exception: DataLocationException) {
+        _currentException.value = exception
     }
 
     override suspend fun tickTimer(onUpdate: () -> Unit) {

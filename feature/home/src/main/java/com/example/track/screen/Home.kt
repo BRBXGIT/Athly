@@ -4,11 +4,13 @@ package com.example.track.screen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.systemBarsPadding
@@ -91,29 +93,39 @@ fun Home(
                 .systemBars
                 .asPaddingValues()
                 .calculateTopPadding() + mediumPadding
-            SnackbarHost(
-                hostState = snackbarHostState,
+            Column(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
-                    .padding(top = topPadding + mDimens.paddingExtraLarge)
-            ) { data ->
-                Snackbar(
-                    snackbarData = data,
-                    shape = mShapes.medium,
-                    containerColor = mColors.tertiaryContainer,
-                    contentColor = mColors.onTertiaryContainer,
+                    .fillMaxWidth()
+                    .padding(top = topPadding)
+            ) {
+                TimeAndDistance(
+                    meters = state.trackState.distanceMeters,
+                    seconds = state.trackState.timeSeconds,
+                    modifier = Modifier
+                        .align(Alignment.End)
+                        .padding(
+                            end = mediumPadding
+                        )
                 )
+                SnackbarHost(snackbarHostState) { data ->
+                    Snackbar(
+                        snackbarData = data,
+                        shape = mShapes.medium,
+                        containerColor = mColors.tertiaryContainer,
+                        contentColor = mColors.onTertiaryContainer,
+                        dismissActionContentColor = mColors.onTertiaryContainer,
+                    )
+                }
             }
 
-            TimeAndDistance(
-                meters = state.trackState.distanceMeters,
-                seconds = state.trackState.timeSeconds,
+            ControllerButtons(
+                uiTrackState = state.trackState.trackState,
+                onIntent = onIntent,
+                isControllerLocked = state.controllerState.isControllerLocked,
                 modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(
-                        top = topPadding,
-                        end = mediumPadding
-                    )
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = mDimens.paddingExtraLarge + 16.dp)
             )
 
             val animationScope = rememberCoroutineScope()
@@ -141,15 +153,6 @@ fun Home(
                         end = mediumPadding,
                         bottom = mediumPadding,
                     )
-            )
-
-            ControllerButtons(
-                uiTrackState = state.trackState.trackState,
-                onIntent = onIntent,
-                isControllerLocked = state.controllerState.isControllerLocked,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = mDimens.paddingExtraLarge)
             )
         }
     }

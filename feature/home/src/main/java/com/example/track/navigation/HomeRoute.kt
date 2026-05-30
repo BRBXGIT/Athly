@@ -18,17 +18,17 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.example.common.navigation.NavigationBase
-import com.example.domain.track.models.DomainLocationException
 import com.example.home.R
+import com.example.track.logic.exceptions.models.ExceptionsState
+import com.example.track.logic.exceptions.models.UiException
 import com.example.track.screen.Home
+import com.example.track.screen.HomeVM
 import com.example.track.screen.models.HomeIntent
-import com.example.track.screen.vm.HomeVM
 import com.google.android.gms.common.api.ResolvableApiException
 import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.LocationSettingsRequest
 import com.google.android.gms.location.Priority
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import org.koin.androidx.compose.koinViewModel
@@ -43,7 +43,7 @@ fun NavGraphBuilder.home() = composable<HomeRoute> {
 
     val snackbarHostState = remember { SnackbarHostState() }
 
-    HandleLocationExceptions(vm.locationExceptions, snackbarHostState, vm::onIntent)
+    HandleLocationExceptions(state.exceptionState, snackbarHostState, vm::onIntent)
 
     Home(
         state = state,
@@ -55,7 +55,7 @@ fun NavGraphBuilder.home() = composable<HomeRoute> {
 
 @Composable
 private fun HandleLocationExceptions(
-    exceptions: SharedFlow<DomainLocationException?>,
+    exceptions: ExceptionsState,
     snackbarHostState: SnackbarHostState,
     onIntent: (HomeIntent) -> Unit,
 ) {
@@ -63,7 +63,6 @@ private fun HandleLocationExceptions(
     val snackbarScope = rememberCoroutineScope()
 
     val gpsDisabledMessage = stringResource(R.string.gps_disabled_message)
-
     val settingResultRequest = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartIntentSenderForResult()
     ) { activityResult ->
@@ -71,7 +70,6 @@ private fun HandleLocationExceptions(
         if (isOk) {
             onIntent(HomeIntent.RestartLocation)
         } else {
-            onIntent(HomeIntent.StopTraining)
             snackbarScope.launch {
                 snackbarHostState.showSnackbar(
                     message = gpsDisabledMessage,
@@ -83,23 +81,22 @@ private fun HandleLocationExceptions(
     }
 
     val lowAccuracyMessage = stringResource(R.string.low_accuracy_message)
-    LaunchedEffect(exceptions) {
-        exceptions.collect { exception ->
-            when (exception) {
-                DomainLocationException.GpsDisabled -> {
-                    showGpsDialog(context, settingResultRequest)
-                }
-                null -> {
-                    launch { snackbarHostState.currentSnackbarData?.dismiss() }
-                }
-                DomainLocationException.LowAccuracy -> {
-                    launch {
-                        snackbarScope.launch {
-                            snackbarHostState.showSnackbar(
-                                message = lowAccuracyMessage,
-                                duration = SnackbarDuration.Indefinite,
-                            )
-                        }
+    val currentException = exceptions.currentException
+    LaunchedEffect(currentException) {
+        when (currentException) {
+            UiException.GpsDisabled -> {
+                showGpsDialog(context, settingResultRequest)
+            }
+            null -> {
+                launch { snackbarHostState.currentSnackbarData?.dismiss() }
+            }
+            UiException.LowAccuracy -> {
+                launch {
+                    snackbarScope.launch {
+                        snackbarHostState.showSnackbar(
+                            message = lowAccuracyMessage,
+                            duration = SnackbarDuration.Indefinite,
+                        )
                     }
                 }
             }
