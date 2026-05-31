@@ -1,23 +1,27 @@
 package com.example.common.ui.effects
 
-import android.util.Log
-import androidx.appcompat.R
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavController
 import com.example.common.ui.snackbars.AthlySnackbar
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.launch
+
+private var snackbarJob: Job? = null
 
 @Composable
 fun HandleCommonUiEffects(
     effects: SharedFlow<CommonUiEffect?>,
     navController: NavController,
     snackbarHostState: SnackbarHostState,
-    onCommonUiEffect: (CommonUiEffect?) -> Unit,
 ) {
+    val snackbarScope = rememberCoroutineScope()
     val context = LocalContext.current
     LaunchedEffect(effects) {
         effects.collect { effect ->
@@ -28,12 +32,13 @@ fun HandleCommonUiEffects(
                     navController.navigate(effect.route)
                 is CommonUiEffect.ShowSnackbar -> {
                     snackbarHostState.showSnackbar(
-                        effect.snackbarEffect.toAthlySnackbar(context)
+                        scope = snackbarScope,
+                        snackbar = effect.snackbarEffect.toAthlySnackbar(context)
                     )
                 }
                 CommonUiEffect.NavigateBack ->
                     navController.navigateUp()
-                null -> snackbarHostState.currentSnackbarData?.dismiss()
+                null -> snackbarJob?.cancel()
             }
         }
     }
@@ -43,8 +48,8 @@ fun HandleCommonUiEffects(
 fun HandleCommonUiEffects(
     effects: SharedFlow<CommonUiEffect?>,
     snackbarHostState: SnackbarHostState,
-    onCommonUiEffect: (CommonUiEffect?) -> Unit,
 ) {
+    val snackbarScope = rememberCoroutineScope()
     val context = LocalContext.current
     LaunchedEffect(effects) {
         effects.collect { effect ->
@@ -53,11 +58,11 @@ fun HandleCommonUiEffects(
                     context.startActivity(effect.intent)
                 is CommonUiEffect.ShowSnackbar -> {
                     snackbarHostState.showSnackbar(
-                        onCommonUiEffect = onCommonUiEffect,
+                        scope = snackbarScope,
                         snackbar = effect.snackbarEffect.toAthlySnackbar(context)
                     )
                 }
-                null -> snackbarHostState.currentSnackbarData?.dismiss()
+                null -> snackbarJob?.cancel()
                 else -> Unit
             }
         }
@@ -99,12 +104,15 @@ fun HandleCommonUiEffects(effects: SharedFlow<CommonUiEffect?>) {
     }
 }
 
-private suspend fun SnackbarHostState.showSnackbar(
-    onCommonUiEffect: (CommonUiEffect?) -> Unit,
+fun SnackbarHostState.showSnackbar(
+    scope: CoroutineScope,
     snackbar: AthlySnackbar,
 ) {
-    val result = showSnackbar(snackbar)
-    val removed = result == SnackbarResult.ActionPerformed ||
-            result == SnackbarResult.Dismissed
-    if (removed) onCommonUiEffect(null)
+    snackbarJob?.cancel()
+    snackbarJob = scope.launch {
+        val result = showSnackbar(snackbar)
+        if (result == SnackbarResult.ActionPerformed) {
+            snackbar.action?.invoke()
+        }
+    }
 }

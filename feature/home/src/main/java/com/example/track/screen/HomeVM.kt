@@ -65,7 +65,7 @@ internal class HomeVM(
             // Controller
             HomeIntent.ToggleControllerLock -> controllerManager.toggleControllerLock()
             // Saved runs
-            HomeIntent.AddRun -> savedRunsManager.upsertRun(
+            HomeIntent.AddRun -> savedRunsManager.addRun(
                 run = UiSavedRun(
                     timeSeconds = _state.value.runState.timeSeconds,
                     distanceMeters = _state.value.runState.distanceMeters,

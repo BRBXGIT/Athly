@@ -35,13 +35,12 @@ fun NavGraphBuilder.onboarding(
         effects = effects,
         navController = navController,
         snackbarHostState = snackbarHostState,
-        onCommonUiEffect = vm::onCommonUiEffect
     )
 
     Onboarding(
         state = state,
         snackbarHostState = snackbarHostState,
         onIntent = vm::onIntent,
-        onEffect = vm::onCommonUiEffect
+        onCommonUiEffect = vm::onCommonUiEffect
     )
 }

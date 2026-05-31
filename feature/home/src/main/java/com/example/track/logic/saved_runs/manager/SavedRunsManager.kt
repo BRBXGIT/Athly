@@ -10,6 +10,6 @@ internal interface SavedRunsManager {
 
     fun selectRunById(id: Int?)
     fun dropSelectedRun()
-    fun upsertRun(run: UiSavedRun)
+    fun addRun(run: UiSavedRun)
     fun deleteRunById(id: Int)
 }

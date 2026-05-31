@@ -26,17 +26,18 @@ internal fun Onboarding(
     state: OnboardingState,
     snackbarHostState: SnackbarHostState,
     onIntent: (OnboardingIntent) -> Unit,
-    onEffect: (CommonUiEffect) -> Unit
+    onCommonUiEffect: (CommonUiEffect?) -> Unit
 ) {
     val pagerState = rememberPagerState(
         initialPage = state.currentIndex,
-        pageCount = { state.steps.size }
+        pageCount = { state.steps.size },
     )
     val animationScope = rememberCoroutineScope()
 
     LaunchedEffect(pagerState.currentPage) {
         if (state.currentIndex != pagerState.currentPage) {
             onIntent(OnboardingIntent.SetPage(pagerState.currentPage))
+            onCommonUiEffect(null)
         }
     }
 
@@ -44,6 +45,7 @@ internal fun Onboarding(
         if (pagerState.currentPage != state.currentIndex) {
             animationScope.launch {
                 pagerState.animateScrollToPage(state.currentIndex)
+                onCommonUiEffect(null)
             }
         }
     }
@@ -69,7 +71,7 @@ internal fun Onboarding(
         ) { page ->
             OnboardingPage(
                 stepContent = state.steps[page],
-                onCommonEffect = onEffect,
+                onCommonEffect = onCommonUiEffect,
                 onIntent = onIntent,
                 modifier = Modifier
                     .fillMaxSize()

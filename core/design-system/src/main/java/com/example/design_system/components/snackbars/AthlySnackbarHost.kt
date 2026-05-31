@@ -22,12 +22,15 @@ fun AthlySnackbarHost(
     ) { data ->
         val visual = data.visuals as? AthlySnackbarConfig
         val severity = visual?.severity ?: SnackbarSeverity.Info
+
         Snackbar(
             snackbarData = data,
             shape = mShapes.medium,
             containerColor = severity.containerColor,
             contentColor = severity.contentColor,
+            actionContentColor = severity.actionColor,
             dismissActionContentColor = severity.contentColor,
+            actionOnNewLine = true,
             modifier = Modifier
                 .fillMaxWidth()
                 .wrapContentHeight(),

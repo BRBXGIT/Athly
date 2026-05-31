@@ -33,7 +33,7 @@ internal class SavedRunsManagerImpl(
 
     override fun selectRunById(id: Int?) {
         scope.launch(dispatcherIo) {
-            val run = savedRunsRepo.getRunById(id)
+            val run = savedRunsRepo.getRunById(null)
             run?.let {
                 _state.update { state ->
                     state.copy(
@@ -56,7 +56,7 @@ internal class SavedRunsManagerImpl(
         _state.update { it.copy(selectedRun = null) }
     }
 
-    override fun upsertRun(run: UiSavedRun) {
+    override fun addRun(run: UiSavedRun) {
         scope.launch(dispatcherIo) {
             savedRunsRepo.upsertRun(run.toDomainSavedRun())
         }

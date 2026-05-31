@@ -47,7 +47,6 @@ fun NavGraphBuilder.home() = composable<HomeRoute> {
     HandleCommonUiEffects(
         effects = vm.commonUiEffects,
         snackbarHostState = snackbarHostState,
-        onCommonUiEffect = vm::onCommonUiEffect
     )
 
     HandleHomeUiEffects(

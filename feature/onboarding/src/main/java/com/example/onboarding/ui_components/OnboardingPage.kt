@@ -489,7 +489,7 @@ fun rememberPermissionRequester(
                 CommonUiEffect.ShowSnackbar(
                     SnackbarEffect(
                         messageRes = R.string.permission_in_settings,
-                        actionLabelRes = R.string.permission_in_settings,
+                        actionLabelRes = R.string.open_settings,
                         action = action,
                         severity = SnackbarSeverity.Info,
                     )
