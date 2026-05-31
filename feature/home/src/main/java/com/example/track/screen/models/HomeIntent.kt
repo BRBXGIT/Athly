@@ -13,8 +13,9 @@ interface HomeIntent {
 
     // Saved runs
     data object AddRun : HomeIntent
+    data object DropSelected : HomeIntent
     @JvmInline
-    value class SelectRun(val id: Int) : HomeIntent
+    value class SelectRun(val id: Int?) : HomeIntent
     @JvmInline
     value class DeleteRun(val id: Int) : HomeIntent
 }

@@ -11,6 +11,6 @@ data class UiSavedRun(
     override val timeSeconds: Long = 0L,
     override val distanceMeters: Float = 0f,
     override val pathPoints: ImmutableList<Point> = persistentListOf(),
-    val id: Int? = null,
+    val id: Int? = 0,
     val date: Long = 0L,
 ) : UiRun

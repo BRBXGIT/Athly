@@ -5,7 +5,6 @@ package com.example.track.screen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -13,14 +12,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -29,11 +25,12 @@ import androidx.compose.ui.unit.dp
 import com.example.design_system.theme.theme.mColors
 import com.example.design_system.theme.theme.mDimens
 import com.example.design_system.theme.theme.mShapes
-import com.example.track.logic.run.models.murmanskRoute
+import com.example.track.logic.run.models.RunState
 import com.example.track.screen.models.HomeIntent
 import com.example.track.screen.models.HomeState
 import com.example.track.ui_components.ControllerButtons
 import com.example.track.ui_components.Map
+import com.example.track.ui_components.SavedRunsContent
 import com.example.track.ui_components.TimeAndDistance
 import com.example.track.ui_components.ZoomToUserButton
 import kotlinx.coroutines.launch
@@ -52,32 +49,22 @@ internal fun Home(
     BottomSheetScaffold(
         sheetPeekHeight = 128.dp,
         sheetContent = {
-            Box(
-                modifier = Modifier
-                    .systemBarsPadding()
-                    .fillMaxHeight(0.6f)
-            ) {
-                val mediumPadding = mDimens.paddingMedium
-                LazyColumn(
-                    contentPadding = PaddingValues(
-                        top = mediumPadding,
-                        bottom = mediumPadding,
-                    )
-                ) {
-                    items(100) {
-                        Text(
-                            text = it.toString()
-                        )
-                    }
-                }
-            }
+            SavedRunsContent(
+                savedRunsState = state.savedRunsState,
+                onIntent = onIntent,
+                modifier = Modifier.fillMaxHeight(0.6f),
+            )
         },
     ) { innerPadding ->
         val cameraState = rememberCameraState()
+        val finalRun = state.savedRunsState.selectedRun ?:
+            state.runState
         Map(
             cameraState = cameraState,
-            pathPoints = murmanskRoute,
-            accuracy = state.runState.accuracy,
+            pathPoints = finalRun.pathPoints,
+            accuracy = if (finalRun is RunState) {
+                finalRun.accuracy
+            } else null,
             modifier = Modifier
                 .fillMaxSize()
                 .background(mColors.background)
@@ -100,8 +87,8 @@ internal fun Home(
                     .padding(top = topPadding)
             ) {
                 TimeAndDistance(
-                    meters = state.runState.distanceMeters,
-                    seconds = state.runState.timeSeconds,
+                    meters = finalRun.distanceMeters,
+                    seconds = finalRun.timeSeconds,
                     modifier = Modifier
                         .align(Alignment.End)
                         .padding(
@@ -129,9 +116,9 @@ internal fun Home(
             )
 
             val animationScope = rememberCoroutineScope()
-            val pathPoints = state.runState.pathPoints
+            val pathPoints = finalRun.pathPoints
             ZoomToUserButton(
-                enabled = pathPoints.isNotEmpty(),
+                enabled = true,
                 onClick = {
                     val userLocation = pathPoints.last()
                     animationScope.launch {

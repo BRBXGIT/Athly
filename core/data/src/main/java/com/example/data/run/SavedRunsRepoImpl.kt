@@ -18,7 +18,7 @@ class SavedRunsRepoImpl(
     override fun getRuns(): Flow<List<DomainSavedRun>> =
         runsDao.getRuns().map { list -> list.map { run -> run.toDomainSavedRun() } }
 
-    override suspend fun getRunById(id: Int): DomainSavedRun? =
+    override suspend fun getRunById(id: Int?): DomainSavedRun? =
         runsDao.getRunById(id)?.toDomainSavedRun()
 
     override suspend fun upsertRun(run: DomainSavedRun) {

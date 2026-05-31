@@ -12,7 +12,7 @@ interface RunsDao {
     fun getRuns(): Flow<List<RunEntity>>
 
     @Query("SELECT * FROM runentity WHERE id = :id")
-    suspend fun getRunById(id: Int): RunEntity?
+    suspend fun getRunById(id: Int?): RunEntity?
 
     @Upsert
     suspend fun upsertRun(runEntity: RunEntity)

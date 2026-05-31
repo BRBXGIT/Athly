@@ -32,7 +32,7 @@ internal fun Map(
     modifier: Modifier = Modifier,
     cameraState: CameraState,
     pathPoints: ImmutableList<Point>,
-    accuracy: Double,
+    accuracy: Double?,
 ) {
     Box(modifier) {
         MaplibreMap(
@@ -83,21 +83,22 @@ private fun MapLine(jsonSource: Source) {
 @Composable
 private fun LocationPuck(
     locationSource: Source,
-    accuracy: Double,
+    accuracy: Double?,
     metersPerDp: Double,
 ) {
-    val isLocationAccurate = accuracy <= 10.0f
-
-    CircleLayer(
-        id = "location-accuracy",
-        visible = isLocationAccurate,
-        source = locationSource,
-        radius = const((accuracy / metersPerDp).dp),
-        opacity = const(0.2f),
-        color = const(mColors.primary),
-        strokeColor = const(mColors.primary),
-        strokeWidth = const(1.5.dp)
-    )
+    accuracy?.let { acc ->
+        val isLocationAccurate = acc <= 10.0f
+        CircleLayer(
+            id = "location-accuracy",
+            visible = isLocationAccurate,
+            source = locationSource,
+            radius = const((acc / metersPerDp).dp),
+            opacity = const(0.2f),
+            color = const(mColors.primary),
+            strokeColor = const(mColors.primary),
+            strokeWidth = const(1.5.dp)
+        )
+    }
 
     CircleLayer(
         id = "location-puck-border",

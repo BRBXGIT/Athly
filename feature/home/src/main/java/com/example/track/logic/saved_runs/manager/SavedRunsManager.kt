@@ -8,9 +8,8 @@ internal interface SavedRunsManager {
 
     val state: StateFlow<SavedRunsState>
 
-    fun selectRunById(id: Int)
-
+    fun selectRunById(id: Int?)
+    fun dropSelectedRun()
     fun upsertRun(run: UiSavedRun)
-
     fun deleteRunById(id: Int)
 }

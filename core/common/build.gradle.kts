@@ -39,6 +39,7 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     // Compose runtime
     implementation(libs.androidx.compose.runtime)
+    debugImplementation(libs.androidx.ui.tooling)
     // Material 3
     implementation(libs.androidx.material3.android)
     // Koin

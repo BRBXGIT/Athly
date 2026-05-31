@@ -28,7 +28,7 @@ internal class SavedRunsManagerImpl(
         observeRuns()
     }
 
-    override fun selectRunById(id: Int) {
+    override fun selectRunById(id: Int?) {
         scope.launch(dispatcherIo) {
             val run = savedRunsRepo.getRunById(id)
             run?.let {
@@ -39,6 +39,10 @@ internal class SavedRunsManagerImpl(
                 }
             } ?: exceptionsManager.sendException(UiException.RunNotFound)
         }
+    }
+
+    override fun dropSelectedRun() {
+        _state.update { it.copy(selectedRun = null) }
     }
 
     override fun upsertRun(run: UiSavedRun) {

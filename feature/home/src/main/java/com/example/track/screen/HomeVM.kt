@@ -71,6 +71,7 @@ internal class HomeVM(
                     date = System.currentTimeMillis(),
                 )
             )
+            HomeIntent.DropSelected -> savedRunsManager.dropSelectedRun()
             is HomeIntent.SelectRun -> savedRunsManager.selectRunById(intent.id)
             is HomeIntent.DeleteRun -> savedRunsManager.deleteRunById(intent.id)
         }

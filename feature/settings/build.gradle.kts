@@ -42,4 +42,5 @@ dependencies {
     implementation(libs.androidx.compose.runtime)
     // Compose preview
     implementation(libs.androidx.ui.tooling.preview)
+    debugImplementation(libs.androidx.ui.tooling)
 }

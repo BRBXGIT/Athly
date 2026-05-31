@@ -7,7 +7,7 @@ interface SavedRunsRepo {
 
     fun getRuns(): Flow<List<DomainSavedRun>>
 
-    suspend fun getRunById(id: Int): DomainSavedRun?
+    suspend fun getRunById(id: Int?): DomainSavedRun?
 
     suspend fun upsertRun(run: DomainSavedRun)
 
