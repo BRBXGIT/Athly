@@ -1,7 +1,7 @@
 package com.example.track.di
 
-import com.example.common.dispatchers.DispatcherQualifier
-import com.example.common.vm_utils.BaseMVIVM
+import com.example.common.logic.dispatchers.DispatcherQualifier
+import com.example.common.logic.BaseMVIVM
 import com.example.track.screen.HomeVM
 import org.koin.dsl.bind
 import org.koin.dsl.module

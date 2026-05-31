@@ -1,8 +1,8 @@
 package com.example.athly.starting
 
 import androidx.lifecycle.viewModelScope
-import com.example.common.flow_utils.stateInEagerly
-import com.example.common.vm_utils.BaseMVIVM
+import com.example.common.common.stateInEagerly
+import com.example.common.logic.BaseMVIVM
 import com.example.domain.onboarding.OnboardingRepo
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch

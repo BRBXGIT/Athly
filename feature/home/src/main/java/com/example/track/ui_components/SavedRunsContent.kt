@@ -2,6 +2,7 @@ package com.example.track.ui_components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,16 +25,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.common.formatters.formatDate
-import com.example.common.formatters.formatDistanceKM
-import com.example.common.formatters.formatTimeHMS
+import com.example.common.common.formatters.formatDate
+import com.example.common.common.formatters.formatDistanceKM
+import com.example.common.common.formatters.formatTimeHMS
 import com.example.design_system.theme.theme.AthlyTheme
 import com.example.design_system.theme.theme.mColors
 import com.example.design_system.theme.theme.mDimens
 import com.example.design_system.theme.theme.mShapes
 import com.example.design_system.theme.theme.mTypography
+import com.example.track.logic.run.models.UiRunState
 import com.example.track.logic.saved_runs.models.SavedRunsState
 import com.example.track.logic.saved_runs.models.UiSavedRun
 import com.example.track.screen.models.HomeIntent
@@ -43,6 +46,7 @@ import kotlinx.collections.immutable.persistentListOf
 fun SavedRunsContent(
     modifier: Modifier = Modifier,
     savedRunsState: SavedRunsState,
+    uiRunState: UiRunState,
     onIntent: (HomeIntent) -> Unit,
 ) {
     Box(modifier) {
@@ -66,6 +70,7 @@ fun SavedRunsContent(
                     run = uiRun,
                     selected = selected,
                     onIntent = onIntent,
+                    enabled = uiRunState == UiRunState.STOPPED,
                 )
             }
         }
@@ -74,6 +79,7 @@ fun SavedRunsContent(
 
 @Composable
 private fun SavedRunItem(
+    enabled: Boolean,
     run: UiSavedRun,
     selected: Boolean,
     onIntent: (HomeIntent) -> Unit,
@@ -85,7 +91,11 @@ private fun SavedRunItem(
     val selectedBorder by animateDpAsState(
         targetValue = if (selected) 2.dp else 0.dp,
     )
+    val enabledAlpha by animateFloatAsState(
+        targetValue = if (enabled) 1f else 0.5f
+    )
     Surface(
+        enabled = enabled,
         onClick = {
             if (selected) {
                 onIntent(HomeIntent.DropSelected)
@@ -98,6 +108,7 @@ private fun SavedRunItem(
         shadowElevation = 1.dp,
         modifier = modifier
             .fillMaxWidth()
+            .graphicsLayer { alpha = enabledAlpha }
             .border(
                 width = selectedBorder,
                 color = selectedColor,
@@ -172,7 +183,8 @@ private fun SavedRunsContentPreview() {
                 ),
                 selectedRun = null,
             ),
-            onIntent = {}
+            onIntent = {},
+            uiRunState = UiRunState.STOPPED
         )
     }
 }

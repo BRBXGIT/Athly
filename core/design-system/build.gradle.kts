@@ -30,6 +30,9 @@ android {
 
 dependencies {
 
+    // --- Modules ---
+    implementation(project(":core:common"))
+
     // --- Libraries ---
     // Compose bom
     implementation(platform(libs.androidx.compose.bom))

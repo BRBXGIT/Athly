@@ -14,17 +14,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Snackbar
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.design_system.components.snackbars.AthlySnackbarHost
 import com.example.design_system.theme.theme.mColors
 import com.example.design_system.theme.theme.mDimens
-import com.example.design_system.theme.theme.mShapes
 import com.example.track.logic.run.models.RunState
 import com.example.track.screen.models.HomeIntent
 import com.example.track.screen.models.HomeState
@@ -50,6 +48,7 @@ internal fun Home(
         sheetPeekHeight = 128.dp,
         sheetContent = {
             SavedRunsContent(
+                uiRunState = state.runState.uiRunState,
                 savedRunsState = state.savedRunsState,
                 onIntent = onIntent,
                 modifier = Modifier.fillMaxHeight(0.6f),
@@ -95,19 +94,11 @@ internal fun Home(
                             end = mediumPadding
                         )
                 )
-                SnackbarHost(snackbarHostState) { data ->
-                    Snackbar(
-                        snackbarData = data,
-                        shape = mShapes.medium,
-                        containerColor = mColors.tertiaryContainer,
-                        contentColor = mColors.onTertiaryContainer,
-                        dismissActionContentColor = mColors.onTertiaryContainer,
-                    )
-                }
+                AthlySnackbarHost(snackbarHostState)
             }
 
             ControllerButtons(
-                uiRunState = state.runState.trackState,
+                uiRunState = state.runState.uiRunState,
                 onIntent = onIntent,
                 isControllerLocked = state.controllerState.isControllerLocked,
                 modifier = Modifier

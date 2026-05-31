@@ -1,7 +1,7 @@
 package com.example.onboarding.di
 
-import com.example.common.dispatchers.DispatcherQualifier
-import com.example.common.vm_utils.BaseMVIVM
+import com.example.common.logic.dispatchers.DispatcherQualifier
+import com.example.common.logic.BaseMVIVM
 import com.example.onboarding.onboarding.OnboardingVM
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.bind

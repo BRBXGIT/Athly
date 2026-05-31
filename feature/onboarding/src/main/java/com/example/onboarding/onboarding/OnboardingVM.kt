@@ -1,8 +1,8 @@
 package com.example.onboarding.onboarding
 
 import androidx.lifecycle.viewModelScope
-import com.example.common.ui_utils.UiEffect
-import com.example.common.vm_utils.BaseMVIVM
+import com.example.common.ui.effects.CommonUiEffect
+import com.example.common.logic.BaseMVIVM
 import com.example.domain.onboarding.OnboardingRepo
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.update
@@ -11,7 +11,7 @@ import kotlinx.coroutines.launch
 internal class OnboardingVM(
     private val onboardingRepo: OnboardingRepo,
     private val dispatcherIo: CoroutineDispatcher
-) : BaseMVIVM<OnboardingState, OnboardingIntent, UiEffect>(
+) : BaseMVIVM<OnboardingState, OnboardingIntent, Unit>(
     initialState = OnboardingState(),
 ) {
     override fun onIntent(intent: OnboardingIntent) {
@@ -35,10 +35,6 @@ internal class OnboardingVM(
             }
             OnboardingIntent.Finish -> setOnboardingCompleted()
         }
-    }
-
-    override fun onEffect(effect: UiEffect) {
-        viewModelScope.launch { _effects.emit(effect) }
     }
 
     private fun setOnboardingCompleted() {

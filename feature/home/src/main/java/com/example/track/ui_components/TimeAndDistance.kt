@@ -10,9 +10,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.common.formatters.formatDistanceKM
-import com.example.common.formatters.formatTimeHMS
-import com.example.design_system.containers.RollingContent
+import com.example.common.common.formatters.formatDistanceKM
+import com.example.common.common.formatters.formatTimeHMS
+import com.example.design_system.containers.AthlyRollingContent
 import com.example.design_system.theme.theme.AthlyTheme
 import com.example.design_system.theme.theme.mColors
 import com.example.design_system.theme.theme.mDimens
@@ -44,7 +44,7 @@ internal fun TimeAndDistance(
                 kmPostfix
             )
             fullString.forEach { char ->
-                RollingContent(
+                AthlyRollingContent(
                     targetState = char,
                 ) { animatedChar ->
                     Text(

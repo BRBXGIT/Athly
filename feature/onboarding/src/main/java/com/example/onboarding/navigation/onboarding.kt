@@ -8,8 +8,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
-import com.example.common.navigation.NavigationBase
-import com.example.common.ui_utils.HandleCommonEffects
+import com.example.common.ui.nav.NavigationBase
+import com.example.common.ui.effects.HandleCommonUiEffects
 import com.example.onboarding.onboarding.Onboarding
 import com.example.onboarding.onboarding.OnboardingIntent
 import com.example.onboarding.onboarding.OnboardingVM
@@ -22,25 +22,26 @@ data object OnboardingRoute : NavigationBase
 fun NavGraphBuilder.onboarding(
     navController: NavController
 ) = composable<OnboardingRoute> {
-    val onboardingVM = koinViewModel<OnboardingVM>()
-    val state by onboardingVM.state.collectAsStateWithLifecycle()
+    val vm = koinViewModel<OnboardingVM>()
+    val state by vm.state.collectAsStateWithLifecycle()
 
     BackHandler(enabled = state.currentIndex > 0) {
-        onboardingVM.onIntent(OnboardingIntent.ChangeToPreviousPage)
+        vm.onIntent(OnboardingIntent.ChangeToPreviousPage)
     }
 
     val snackbarHostState = remember { SnackbarHostState() }
-    val effects = onboardingVM.effects
-    HandleCommonEffects(
+    val effects = vm.commonUiEffects
+    HandleCommonUiEffects(
         effects = effects,
         navController = navController,
-        snackbarHostState = snackbarHostState
+        snackbarHostState = snackbarHostState,
+        onCommonUiEffect = vm::onCommonUiEffect
     )
 
     Onboarding(
         state = state,
         snackbarHostState = snackbarHostState,
-        onIntent = onboardingVM::onIntent,
-        onEffect = onboardingVM::onEffect
+        onIntent = vm::onIntent,
+        onEffect = vm::onCommonUiEffect
     )
 }

@@ -1,12 +1,15 @@
 package com.example.track.logic.saved_runs.manager
 
+import androidx.compose.material3.SnackbarDuration
+import com.example.common.ui.effects.CommonUiEffect
+import com.example.common.ui.snackbars.SnackbarEffect
+import com.example.common.ui.snackbars.SnackbarSeverity
 import com.example.domain.run.saved.SavedRunsRepo
 import com.example.domain.run.saved.models.DomainSavedRun
-import com.example.track.logic.common.managers.BaseHomeManager
-import com.example.track.logic.common.managers.exceptions.manager.ExceptionsManager
+import com.example.home.R
+import com.example.track.logic.common.BaseHomeManager
 import com.example.track.logic.common.mappers.toDomainPathPoints
 import com.example.track.logic.common.mappers.toUiPathPoints
-import com.example.track.logic.common.models.UiException
 import com.example.track.logic.saved_runs.models.SavedRunsState
 import com.example.track.logic.saved_runs.models.UiSavedRun
 import kotlinx.collections.immutable.ImmutableList
@@ -20,7 +23,7 @@ internal class SavedRunsManagerImpl(
     private val savedRunsRepo: SavedRunsRepo,
     private val scope: CoroutineScope,
     private val dispatcherIo: CoroutineDispatcher,
-    private val exceptionsManager: ExceptionsManager,
+    private val onCommonUiEffect: (CommonUiEffect?) -> Unit,
 ) : BaseHomeManager<SavedRunsState>(SavedRunsState()),
     SavedRunsManager {
 
@@ -37,7 +40,15 @@ internal class SavedRunsManagerImpl(
                         selectedRun = run.toUiSavedRun()
                     )
                 }
-            } ?: exceptionsManager.sendException(UiException.RunNotFound)
+            } ?: onCommonUiEffect(
+                CommonUiEffect.ShowSnackbar(
+                    SnackbarEffect(
+                        messageRes = R.string.run_not_found,
+                        severity = SnackbarSeverity.Warning,
+                        duration = SnackbarDuration.Short,
+                    )
+                )
+            )
         }
     }
 

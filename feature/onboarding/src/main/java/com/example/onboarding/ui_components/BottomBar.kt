@@ -20,7 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.design_system.components.icons.AthlyIcon
-import com.example.design_system.containers.RollingContent
+import com.example.design_system.containers.AthlyRollingContent
 import com.example.design_system.theme.icons.AthlyIcons
 import com.example.design_system.theme.theme.AthlyTheme
 import com.example.design_system.theme.theme.mColors
@@ -45,7 +45,7 @@ internal fun BottomBar(
                 .fillMaxSize()
                 .padding(mDimens.paddingMedium),
         ) {
-            RollingContent(targetState = currentIndex) { animatedIndex ->
+            AthlyRollingContent(targetState = currentIndex) { animatedIndex ->
                 Text(
                     text = stringResource(R.string.step_of, animatedIndex + 1, totalSteps),
                     style = mTypography.titleMedium,
@@ -81,7 +81,7 @@ private fun NextOrFinishButton(
             contentColor = mColors.onSecondary
         ),
     ) {
-        RollingContent(
+        AthlyRollingContent(
             targetState = finish
         ) { finish ->
             AthlyIcon(

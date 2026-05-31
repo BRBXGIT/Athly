@@ -49,7 +49,9 @@ import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.example.common.ui_utils.UiEffect
+import com.example.common.ui.effects.CommonUiEffect
+import com.example.common.ui.snackbars.SnackbarEffect
+import com.example.common.ui.snackbars.SnackbarSeverity
 import com.example.design_system.components.icons.AthlyIcon
 import com.example.design_system.theme.theme.mColors
 import com.example.design_system.theme.theme.mDimens
@@ -64,10 +66,10 @@ import com.example.onboarding.onboarding.StepContent
 internal fun OnboardingPage(
     modifier: Modifier = Modifier,
     stepContent: StepContent,
-    onEffect: (UiEffect) -> Unit,
+    onCommonEffect: (CommonUiEffect) -> Unit,
     onIntent: (OnboardingIntent) -> Unit,
 ) {
-    val requestPermission = rememberPermissionRequester(onEffect)
+    val requestPermission = rememberPermissionRequester(onCommonEffect)
 
     val currentPermission = when (stepContent) {
         is StepContent.BackgroundLocation -> stepContent.primaryButton.permission
@@ -462,7 +464,7 @@ private fun isPermissionGranted(context: Context, permission: String): Boolean {
 @SuppressLint("BatteryLife")
 @Composable
 fun rememberPermissionRequester(
-    onEffect: (UiEffect) -> Unit,
+    onEffect: (CommonUiEffect) -> Unit,
 ): (String) -> Unit {
     val context = LocalContext.current
 
@@ -471,7 +473,12 @@ fun rememberPermissionRequester(
     ) { isGranted ->
         if (!isGranted) {
             onEffect(
-                UiEffect.ShowSimpleSnackbar(R.string.permission_denied)
+                CommonUiEffect.ShowSnackbar(
+                    SnackbarEffect(
+                        messageRes = R.string.permission_denied,
+                        severity = SnackbarSeverity.Warning,
+                    )
+                )
             )
         }
     }
@@ -479,10 +486,13 @@ fun rememberPermissionRequester(
     return remember {
         val sendSnackbar: (() -> Unit) -> Unit = { action ->
             onEffect(
-                UiEffect.ShowSnackbarWithAction(
-                    messageRes =  R.string.permission_in_settings,
-                    actionLabelRes = R.string.open_settings,
-                    action = action,
+                CommonUiEffect.ShowSnackbar(
+                    SnackbarEffect(
+                        messageRes = R.string.permission_in_settings,
+                        actionLabelRes = R.string.permission_in_settings,
+                        action = action,
+                        severity = SnackbarSeverity.Info,
+                    )
                 )
             )
         }

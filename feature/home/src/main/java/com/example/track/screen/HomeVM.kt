@@ -1,14 +1,13 @@
 package com.example.track.screen
 
 import androidx.lifecycle.viewModelScope
-import com.example.common.flow_utils.stateInLazily
-import com.example.common.vm_utils.BaseMVIVM
+import com.example.common.common.stateInLazily
+import com.example.common.logic.BaseMVIVM
 import com.example.domain.run.run.RunRepo
 import com.example.domain.run.saved.SavedRunsRepo
-import com.example.track.logic.controller.manager.ControllerManager
+import com.example.track.logic.common.models.HomeUiEffect
 import com.example.track.logic.controller.manager.ControllerHomeManagerImpl
-import com.example.track.logic.common.managers.exceptions.manager.ExceptionsManager
-import com.example.track.logic.common.managers.exceptions.manager.ExceptionsManagerImpl
+import com.example.track.logic.controller.manager.ControllerManager
 import com.example.track.logic.run.manager.RunManager
 import com.example.track.logic.run.manager.RunManagerImpl
 import com.example.track.logic.saved_runs.manager.SavedRunsManager
@@ -23,29 +22,31 @@ internal class HomeVM(
     runRepo: RunRepo,
     savedRunsRepo: SavedRunsRepo,
     dispatchedIo: CoroutineDispatcher,
-) : BaseMVIVM<HomeState, HomeIntent, Unit>(
+) : BaseMVIVM<HomeState, HomeIntent, HomeUiEffect>(
     initialState = HomeState(),
 ) {
     private val controllerManager: ControllerManager = ControllerHomeManagerImpl()
-    private val runManager: RunManager = RunManagerImpl(runRepo, viewModelScope)
-    private val exceptionsManager: ExceptionsManager = ExceptionsManagerImpl(runRepo, viewModelScope)
+    private val runManager: RunManager = RunManagerImpl(
+        runRepo = runRepo,
+        scope = viewModelScope,
+        onCommonUiEffect = ::onCommonUiEffect,
+        onLocalUiEffect = ::onLocalUiEffect
+    )
     private val savedRunsManager: SavedRunsManager = SavedRunsManagerImpl(
         savedRunsRepo = savedRunsRepo,
         scope = viewModelScope,
         dispatcherIo = dispatchedIo,
-        exceptionsManager = exceptionsManager,
+        onCommonUiEffect = ::onCommonUiEffect
     )
 
     override val state = combine(
         flow = runManager.state,
         flow2 = controllerManager.state,
-        flow3 = exceptionsManager.state,
-        flow4 = savedRunsManager.state,
-    ) { trackState, controllerState, exceptionsState, savedRunsState ->
+        flow3 = savedRunsManager.state,
+    ) { trackState, controllerState, savedRunsState ->
         HomeState(
             runState = trackState,
             controllerState = controllerState,
-            exceptionState = exceptionsState,
             savedRunsState = savedRunsState,
         )
     }.stateInLazily(HomeState())
@@ -58,6 +59,7 @@ internal class HomeVM(
             HomeIntent.RestartLocation -> runManager.restartLocation()
             HomeIntent.StartTraining -> {
                 runManager.startTraining()
+                savedRunsManager.dropSelectedRun()
                 controllerManager.toggleControllerLock()
             }
             // Controller

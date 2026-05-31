@@ -2,6 +2,7 @@ package com.example.domain.run.saved
 
 import com.example.domain.run.saved.models.DomainSavedRun
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 
 interface SavedRunsRepo {
 

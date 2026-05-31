@@ -1,26 +1,27 @@
 package com.example.track.navigation
 
+import android.app.Activity
 import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
-import com.example.common.navigation.NavigationBase
+import com.example.common.ui.effects.CommonUiEffect
+import com.example.common.ui.effects.HandleCommonUiEffects
+import com.example.common.ui.nav.NavigationBase
+import com.example.common.ui.snackbars.SnackbarEffect
+import com.example.common.ui.snackbars.SnackbarSeverity
 import com.example.home.R
-import com.example.track.logic.common.managers.exceptions.models.ExceptionsState
-import com.example.track.logic.common.models.UiException
+import com.example.track.logic.common.models.HomeUiEffect
 import com.example.track.screen.Home
 import com.example.track.screen.HomeVM
 import com.example.track.screen.models.HomeIntent
@@ -29,7 +30,7 @@ import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.LocationSettingsRequest
 import com.google.android.gms.location.Priority
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.serialization.Serializable
 import org.koin.androidx.compose.koinViewModel
 
@@ -43,7 +44,17 @@ fun NavGraphBuilder.home() = composable<HomeRoute> {
 
     val snackbarHostState = remember { SnackbarHostState() }
 
-    HandleLocationExceptions(state.exceptionState, snackbarHostState, vm::onIntent)
+    HandleCommonUiEffects(
+        effects = vm.commonUiEffects,
+        snackbarHostState = snackbarHostState,
+        onCommonUiEffect = vm::onCommonUiEffect
+    )
+
+    HandleHomeUiEffects(
+        effects = vm.localUiEffects,
+        onCommonUiEffect = vm::onCommonUiEffect,
+        onIntent = vm::onIntent
+    )
 
     Home(
         state = state,
@@ -54,51 +65,23 @@ fun NavGraphBuilder.home() = composable<HomeRoute> {
 
 
 @Composable
-private fun HandleLocationExceptions(
-    exceptions: ExceptionsState,
-    snackbarHostState: SnackbarHostState,
+private fun HandleHomeUiEffects(
+    effects: SharedFlow<HomeUiEffect?>,
+    onCommonUiEffect: (CommonUiEffect) -> Unit,
     onIntent: (HomeIntent) -> Unit,
 ) {
     val context = LocalContext.current
-    val snackbarScope = rememberCoroutineScope()
-
-    val gpsDisabledMessage = stringResource(R.string.gps_disabled_message)
-    val settingResultRequest = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartIntentSenderForResult()
-    ) { activityResult ->
-        val isOk = activityResult.resultCode == android.app.Activity.RESULT_OK
-        if (isOk) {
-            onIntent(HomeIntent.RestartLocation)
-        } else {
-            snackbarScope.launch {
-                snackbarHostState.showSnackbar(
-                    message = gpsDisabledMessage,
-                    withDismissAction = true,
-                    duration = SnackbarDuration.Indefinite,
-                )
-            }
-        }
-    }
-
-    val lowAccuracyMessage = stringResource(R.string.low_accuracy_message)
-    val currentException = exceptions.currentException
-    LaunchedEffect(currentException) {
-        when (currentException) {
-            UiException.GpsDisabled -> {
-                showGpsDialog(context, settingResultRequest)
-            }
-            null -> {
-                launch { snackbarHostState.currentSnackbarData?.dismiss() }
-            }
-            UiException.LowAccuracy -> {
-                launch {
-                    snackbarScope.launch {
-                        snackbarHostState.showSnackbar(
-                            message = lowAccuracyMessage,
-                            duration = SnackbarDuration.Indefinite,
-                        )
-                    }
+    val activityResult = rememberGpsDialogActivityResult(onCommonUiEffect, onIntent)
+    LaunchedEffect(effects) {
+        effects.collect { effect ->
+            when (effect) {
+                HomeUiEffect.ShowGpsDialog -> {
+                    showGpsDialog(
+                        context = context,
+                        settingResultRequest = activityResult
+                    )
                 }
+                null -> {}
             }
         }
     }
@@ -130,3 +113,26 @@ private fun showGpsDialog(
         }
     }
 }
+
+@Composable
+private fun rememberGpsDialogActivityResult(
+    onCommonUiEffect: (CommonUiEffect) -> Unit,
+    onIntent: (HomeIntent) -> Unit,
+): ActivityResultLauncher<IntentSenderRequest> =
+    rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartIntentSenderForResult()
+    ) { activityResult ->
+        val isOk = activityResult.resultCode == Activity.RESULT_OK
+        if (isOk) {
+            onIntent(HomeIntent.RestartLocation)
+        } else {
+            onCommonUiEffect(
+                CommonUiEffect.ShowSnackbar(
+                    SnackbarEffect(
+                        messageRes = R.string.gps_disabled_message,
+                        severity = SnackbarSeverity.Error,
+                    )
+                )
+            )
+        }
+    }

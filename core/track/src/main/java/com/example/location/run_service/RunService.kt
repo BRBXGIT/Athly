@@ -7,9 +7,9 @@ import android.app.Service
 import android.content.Intent
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
-import com.example.common.dispatchers.DispatcherQualifier
-import com.example.common.formatters.formatDistanceKM
-import com.example.common.formatters.formatTimeHMS
+import com.example.common.logic.dispatchers.DispatcherQualifier
+import com.example.common.common.formatters.formatDistanceKM
+import com.example.common.common.formatters.formatTimeHMS
 import com.example.location.common.DataRunState
 import com.example.location.location_client.LocationClient
 import com.example.location.run_manager.RunDataSource

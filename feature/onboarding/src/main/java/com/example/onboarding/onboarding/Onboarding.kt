@@ -7,14 +7,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.example.common.ui_utils.UiEffect
+import com.example.common.ui.effects.CommonUiEffect
+import com.example.design_system.components.snackbars.AthlySnackbarHost
 import com.example.design_system.theme.theme.mColors
 import com.example.design_system.theme.theme.mDimens
 import com.example.onboarding.ui_components.BottomBar
@@ -26,7 +26,7 @@ internal fun Onboarding(
     state: OnboardingState,
     snackbarHostState: SnackbarHostState,
     onIntent: (OnboardingIntent) -> Unit,
-    onEffect: (UiEffect) -> Unit
+    onEffect: (CommonUiEffect) -> Unit
 ) {
     val pagerState = rememberPagerState(
         initialPage = state.currentIndex,
@@ -49,7 +49,7 @@ internal fun Onboarding(
     }
 
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = { AthlySnackbarHost(snackbarHostState) },
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
             BottomBar(
@@ -69,7 +69,7 @@ internal fun Onboarding(
         ) { page ->
             OnboardingPage(
                 stepContent = state.steps[page],
-                onEffect = onEffect,
+                onCommonEffect = onEffect,
                 onIntent = onIntent,
                 modifier = Modifier
                     .fillMaxSize()

@@ -4,9 +4,9 @@ import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import com.example.athly.di.appStartingModule
-import com.example.common.dispatchers.dispatchersModule
-import com.example.common.moshi.moshiModule
-import com.example.common.notifications.notificationManagerModule
+import com.example.common.logic.dispatchers.dispatchersModule
+import com.example.common.logic.moshi.moshiModule
+import com.example.common.logic.notifications.notificationManagerModule
 import com.example.data.di.repoModule
 import com.example.local.di.data_store.dataStoreModule
 import com.example.local.di.prefs_manager.prefsManagerModule

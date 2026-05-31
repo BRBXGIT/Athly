@@ -23,5 +23,5 @@ data class RunState(
     override val distanceMeters: Float = 0f,
     override val pathPoints: ImmutableList<Point> = persistentListOf(),
     val accuracy: Double = Double.MAX_VALUE,
-    val trackState: UiRunState = UiRunState.STOPPED,
+    val uiRunState: UiRunState = UiRunState.STOPPED,
 ) : UiRun
